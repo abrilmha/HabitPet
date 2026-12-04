@@ -4,7 +4,7 @@
 
 <br><br>
 
-![FPGA](https://img.shields.io/badge/FPGA-Intel%20MAX%2010-0071C5?style=flat-square)
+![FPGA](https://img.shields.io/badge/FPGA-Intel%20MAX%2010-0071C5?style=flat-square) 
 ![Tarjeta](https://img.shields.io/badge/Tarjeta-Terasic%20DE10--Lite-34495E?style=flat-square)
 ![HDL](https://img.shields.io/badge/HDL-Verilog%20IEEE%201364--2005-6F42C1?style=flat-square)
 ![Verificación](https://img.shields.io/badge/testbenches-12%2F12%20PASS-2EA44F?style=flat-square)
