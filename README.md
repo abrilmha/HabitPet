@@ -1,28 +1,25 @@
 <div align="center">
 
-# HabitPet
-
-### Mascota virtual para la formación de hábitos saludables implementada en una FPGA Intel MAX 10
-
-<img src="docs/evidencias/HabitPet_todas.png" alt="Interfaz de HabitPet con Loti en distintas etapas y estados de ánimo" width="640">
+<img src="docs/evidencias/banner.svg" alt="HabitPet: mascota virtual para la formación de hábitos saludables implementada en una FPGA Intel MAX 10" width="100%">
 
 <br><br>
 
-![FPGA](https://img.shields.io/badge/FPGA-Intel%20MAX%2010-0071C5)
-![Tarjeta](https://img.shields.io/badge/Tarjeta-Terasic%20DE10--Lite-555555)
-![HDL](https://img.shields.io/badge/HDL-Verilog%20IEEE%201364--2005-6F42C1)
-![Verificación](https://img.shields.io/badge/testbenches-12%2F12%20PASS-2EA44F)
-![Recursos](https://img.shields.io/badge/elementos%20l%C3%B3gicos-3%25-E67E22)
+![FPGA](https://img.shields.io/badge/FPGA-Intel%20MAX%2010-0071C5?style=flat-square)
+![Tarjeta](https://img.shields.io/badge/Tarjeta-Terasic%20DE10--Lite-34495E?style=flat-square)
+![HDL](https://img.shields.io/badge/HDL-Verilog%20IEEE%201364--2005-6F42C1?style=flat-square)
+![Verificación](https://img.shields.io/badge/testbenches-12%2F12%20PASS-2EA44F?style=flat-square)
+![Recursos](https://img.shields.io/badge/elementos%20l%C3%B3gicos-3%25-E67E22?style=flat-square)
 
-**Universidad de las Américas Puebla (UDLAP)**<br>
-Sistemas Embebidos · Dr. Gerardo Díaz
+**Universidad de las Américas Puebla (UDLAP)** · Sistemas Embebidos · Dr. Gerardo Díaz
 
-Anellisse Herrera Maldonado (ID 181565) · Abril Morales Huerta (ID 181278) · José Manuel Daniel Morales (ID 180843)
+Anellisse Herrera Maldonado · Abril Morales Huerta · José Manuel Daniel Morales
 
-[Reporte final (PDF)](docs/reporte/HabitPet_Reporte.pdf) ·
-[Manual de usuario (PDF)](docs/manual/HabitPet_Manual_de_Usuario.pdf) ·
-[Documentación técnica](docs/documentacion_tecnica.md) ·
-[Video de demostración](https://youtu.be/XXXXXXXXXXX)
+<br>
+
+<a href="docs/reporte/HabitPet_Reporte.pdf"><b>Reporte final</b></a> &nbsp;|&nbsp;
+<a href="docs/manual/HabitPet_Manual_de_Usuario.pdf"><b>Manual de usuario</b></a> &nbsp;|&nbsp;
+<a href="docs/documentacion_tecnica.md"><b>Documentación técnica</b></a> &nbsp;|&nbsp;
+<a href="https://youtu.be/XXXXXXXXXXX"><b>Video de demostración</b></a>
 
 </div>
 
@@ -34,9 +31,25 @@ Este trabajo presenta **HabitPet**, un sistema embebido que fomenta hábitos sal
 
 **Palabras clave:** FPGA, Verilog, máquina de estados finitos, UART, hábitos saludables, mascota virtual, gamificación.
 
+<br>
+
+<table align="center">
+<tr>
+<td align="center" width="150"><h2>4</h2><sub>hábitos con recordatorios independientes</sub></td>
+<td align="center" width="150"><h2>12 / 12</h2><sub>testbenches aprobados</sub></td>
+<td align="center" width="150"><h2>7 días</h2><sub>simulados en 12.1 ms</sub></td>
+<td align="center" width="150"><h2>3 %</h2><sub>de los elementos lógicos</sub></td>
+<td align="center" width="150"><h2>120 / 120</h2><sub>tramas UART válidas</sub></td>
+</tr>
+</table>
+
 ---
 
 ## Contenido
+
+<table>
+<tr>
+<td valign="top" width="50%">
 
 1. [Introducción](#1-introducción)
 2. [Objetivos](#2-objetivos)
@@ -45,12 +58,20 @@ Este trabajo presenta **HabitPet**, un sistema embebido que fomenta hábitos sal
 5. [Metodología](#5-metodología)
 6. [Casos de estudio](#6-casos-de-estudio)
 7. [Resultados](#7-resultados)
+
+</td>
+<td valign="top" width="50%">
+
 8. [Análisis comparativo](#8-análisis-comparativo)
 9. [Limitaciones](#9-limitaciones)
 10. [Conclusiones y trabajo futuro](#10-conclusiones-y-trabajo-futuro)
 11. [Reproducibilidad](#11-reproducibilidad)
 12. [Estructura del repositorio](#12-estructura-del-repositorio)
 13. [Referencias](#13-referencias)
+
+</td>
+</tr>
+</table>
 
 ---
 
@@ -66,7 +87,8 @@ El problema no es conocer estas recomendaciones, sino sostenerlas como hábitos.
 
 La gamificación y las mascotas virtuales han mostrado efectos positivos sobre conductas de salud [6], [8], [9]. Sin embargo, la mayoría de las soluciones existentes dependen de un teléfono o un reloj inteligente, cuyos recordatorios compiten con muchas otras notificaciones, y suelen enfocarse en un solo hábito.
 
-HabitPet propone un **dispositivo dedicado**: una mascota virtual física, pensada como dispositivo portátil, cuyo bienestar depende del cumplimiento de cuatro hábitos. El usuario confirma cada hábito con un pulsador y observa cómo Loti se alegra, se cansa o crece según su constancia. Todo el procesamiento se realiza en una FPGA, lo que permite gestionar en paralelo y de forma determinista los temporizadores, las entradas y las máquinas de estados.
+> [!IMPORTANT]
+> **Propuesta.** HabitPet es un **dispositivo dedicado**: una mascota virtual física, pensada como dispositivo portátil, cuyo bienestar depende del cumplimiento de cuatro hábitos. El usuario confirma cada hábito con un pulsador y observa cómo Loti se alegra, se cansa o crece según su constancia. Todo el procesamiento se realiza en una FPGA, lo que permite gestionar en paralelo y de forma determinista los temporizadores, las entradas y las máquinas de estados.
 
 ---
 
@@ -89,7 +111,8 @@ HabitPet propone un **dispositivo dedicado**: una mascota virtual física, pensa
 
 ## 3. Alcance
 
-El sistema abarca la lógica completa de la mascota, la interfaz local (pulsadores, interruptores, LEDs y displays de 7 segmentos) y el enlace UART con el ESP32. La confirmación de los hábitos es **declarativa**: el usuario indica cada cumplimiento con un pulsador, sin que el sistema mida automáticamente la ingesta de agua, la actividad física o el sueño; la incorporación de sensores se plantea como trabajo futuro. El estado de la mascota no se almacena en memoria no volátil, por lo que se pierde al apagar la tarjeta. Se definieron tres modos de operación: real, demostración y simulación (Sección [5.8](#58-modos-de-operación)).
+> [!NOTE]
+> El sistema abarca la lógica completa de la mascota, la interfaz local (pulsadores, interruptores, LEDs y displays de 7 segmentos) y el enlace UART con el ESP32. La confirmación de los hábitos es **declarativa**: el usuario indica cada cumplimiento con un pulsador, sin que el sistema mida automáticamente la ingesta de agua, la actividad física o el sueño; la incorporación de sensores se plantea como trabajo futuro. El estado de la mascota no se almacena en memoria no volátil, por lo que se pierde al apagar la tarjeta. Se definieron tres modos de operación: real, demostración y simulación (Sección [5.8](#58-modos-de-operación)).
 
 ---
 
@@ -128,7 +151,8 @@ Para un producto portátil final, un microcontrolador probablemente consumiría 
 | Ejecución determinista en hardware | No | No | No | **Sí** |
 | Medición automática | Sí (pasos) | No | Sí (movimiento) | No (pulsador) |
 
-La originalidad de la propuesta consiste en combinar en un solo dispositivo dedicado: (i) cuatro hábitos con recordatorios independientes y ventanas de vencimiento; (ii) un modelo de cumplimiento diario que se traduce en dos máquinas de estados separadas, una reversible (ánimo) y otra monotónica (crecimiento); y (iii) una implementación íntegramente en hardware digital, en la que el microcontrolador externo solo dibuja.
+> [!IMPORTANT]
+> **Originalidad.** La propuesta combina en un solo dispositivo dedicado: (i) cuatro hábitos con recordatorios independientes y ventanas de vencimiento; (ii) un modelo de cumplimiento diario que se traduce en dos máquinas de estados separadas, una reversible (ánimo) y otra monotónica (crecimiento); y (iii) una implementación íntegramente en hardware digital, en la que el microcontrolador externo solo dibuja.
 
 ---
 
@@ -160,6 +184,7 @@ Los **requisitos funcionales** (RF) describen qué hace el sistema; los **requis
 La arquitectura se organiza como un flujo de señales: las entradas se sincronizan y filtran, el reloj de tiempo real alimenta al planificador de sueño y a los cuatro programadores de hábitos, el registro de hábitos evalúa cada día y entrega el resultado a las dos máquinas de estados, y finalmente el estado completo se empaqueta y se transmite al ESP32.
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#E6F4F1','primaryBorderColor':'#2E8B7A','primaryTextColor':'#1B2B3A','lineColor':'#4A6378','clusterBkg':'#F5F9FC','clusterBorder':'#9BB3C7','fontFamily':'Helvetica, Arial, sans-serif'}}}%%
 flowchart TB
     subgraph FPGA["FPGA Intel MAX 10 (DE10-Lite)"]
         direction TB
@@ -254,6 +279,7 @@ Ambas máquinas son de tipo **Moore**: la salida es el estado actual, codificado
 **Ánimo (`mood_fsm`).** Máquina reversible: sube o baja un nivel según el desempeño del día.
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#E6F4F1','primaryBorderColor':'#2E8B7A','primaryTextColor':'#1B2B3A','lineColor':'#4A6378','fontFamily':'Helvetica, Arial, sans-serif'}}}%%
 stateDiagram-v2
     direction LR
     [*] --> NORMAL
@@ -271,6 +297,7 @@ stateDiagram-v2
 **Crecimiento (`growth_fsm`).** Máquina monotónica: solo avanza y nunca retrocede.
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#E6F4F1','primaryBorderColor':'#2E8B7A','primaryTextColor':'#1B2B3A','lineColor':'#4A6378','fontFamily':'Helvetica, Arial, sans-serif'}}}%%
 stateDiagram-v2
     direction LR
     [*] --> EGG
@@ -283,7 +310,10 @@ stateDiagram-v2
 </tr>
 </table>
 
-Con $25 < p < 75$, o en ausencia de `eval_p`, el estado de ánimo se mantiene. La separación entre ambas máquinas es deliberada: el ánimo refleja el desempeño reciente y puede empeorar, mientras que el crecimiento recompensa la constancia y nunca se pierde. Esta decisión es coherente con la observación de que omitir una oportunidad aislada no afecta de forma significativa la formación de un hábito [5].
+Con $25 < p < 75$, o en ausencia de `eval_p`, el estado de ánimo se mantiene.
+
+> [!TIP]
+> **Decisión de diseño.** La separación entre ambas máquinas es deliberada: el ánimo refleja el desempeño reciente y puede empeorar, mientras que el crecimiento recompensa la constancia y nunca se pierde. Esta decisión es coherente con la observación de que omitir una oportunidad aislada no afecta de forma significativa la formación de un hábito [5].
 
 ### 5.7 Protocolo de comunicación FPGA–ESP32
 
@@ -431,13 +461,18 @@ El diseño se sintetizó e implementó con Quartus Prime para el dispositivo 10M
 
 El sistema se programó en la DE10-Lite en modo demostración. Se comprobaron la aparición y confirmación de recordatorios, el vencimiento de un recordatorio no atendido, la atención independiente de recordatorios simultáneos, el avance rápido hasta la noche, la confirmación del hábito de sueño, el cierre del día con el cambio de ánimo y el paso de Loti a la etapa `BABY` al tercer día exitoso.
 
-<div align="center">
-<img src="docs/evidencias/hw_tarjeta_proto.jpg" alt="DE10-Lite conectada a la protoboard" height="220">
-<img src="docs/evidencias/hw_protoboard.jpg" alt="Pulsadores de hábitos" height="220">
-<img src="docs/evidencias/hw_tft_shield.jpg" alt="Shield TFT de 2.4 in" height="220">
-<br>
-<sub>Montaje físico: DE10-Lite con protoboard, pulsadores de hábitos y pantalla TFT.</sub>
-</div>
+<table>
+<tr>
+<td align="center" width="40%"><img src="docs/evidencias/hw_tarjeta_proto.jpg" alt="DE10-Lite conectada a la protoboard" width="100%"></td>
+<td align="center" width="30%"><img src="docs/evidencias/hw_protoboard.jpg" alt="Pulsadores de hábitos" width="100%"></td>
+<td align="center" width="30%"><img src="docs/evidencias/hw_tft_shield.jpg" alt="Shield TFT de 2.4 in" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>(a)</b> DE10-Lite conectada a la protoboard</sub></td>
+<td align="center"><sub><b>(b)</b> Pulsadores de hábitos</sub></td>
+<td align="center"><sub><b>(c)</b> Pantalla TFT de 2.4 in</sub></td>
+</tr>
+</table>
 
 <br>
 
@@ -446,6 +481,12 @@ El funcionamiento del prototipo puede consultarse en el [video de demostración]
 ### 7.4 Enlace UART y pantalla
 
 El ESP32 recibe la trama por el GPIO35 y dibuja a Loti en una pantalla con controlador compatible con ILI9341. Durante la integración se resolvieron tres problemas: la incompatibilidad de la librería MCUFRIEND_kbv con versiones recientes del núcleo del ESP32, corregida al incluir `soc/gpio_struct.h`; el conflicto del pin GPIO16, usado por el bus de datos del shield, que obligó a mover la recepción al GPIO35; y la lectura inválida del identificador del controlador (`0xD3D3`), resuelta fijando el controlador `0x9341`.
+
+<div align="center">
+<img src="docs/evidencias/HabitPet_todas.png" alt="Interfaz de HabitPet en distintos estados" width="85%">
+<br>
+<sub><b>Interfaz de HabitPet</b> generada con el código de dibujo del ESP32 a partir de datos de prueba: Loti en sus cuatro etapas de crecimiento y en distintos estados de ánimo, con los recordatorios pendientes, los contadores del día y el progreso diario.</sub>
+</div>
 
 ---
 
@@ -532,7 +573,8 @@ Las sesiones de simulación del proyecto están en [`sim/`](sim/): cada archivo 
 3. Ejecutar *Processing → Start Compilation*.
 4. En *Tools → Programmer*, seleccionar *USB-Blaster* y cargar el archivo `.sof` generado.
 
-> **Nota.** El modo 2 es exclusivo para simulación y no debe programarse en la tarjeta.
+> [!WARNING]
+> El modo 2 es exclusivo para simulación y no debe programarse en la tarjeta.
 
 ### 11.3 Programa del ESP32
 
@@ -568,6 +610,9 @@ Las conexiones del shield se describen en [`esp32/LEEME_ESP32.md`](esp32/LEEME_E
 | `LEDR7`–`LEDR6` | Etapa en binario (00 huevo, 01 bebé, 10 joven, 11 adulto) |
 | `LEDR8` / `LEDR9` | Loti despierta / latido de 1 Hz |
 
+> [!CAUTION]
+> La tierra común entre la DE10-Lite y el ESP32 es obligatoria. El pin 11 del conector JP1 entrega 5 V: no debe conectarse a ninguna entrada de la FPGA.
+
 El [manual de usuario](docs/manual/HabitPet_Manual_de_Usuario.pdf) describe con detalle el armado, la configuración, el uso diario, una guía de demostración y la solución de problemas.
 
 ---
@@ -591,6 +636,10 @@ HabitPet/
 ---
 
 ## 13. Referencias
+
+<details>
+<summary><b>Ver las 20 referencias (formato IEEE)</b></summary>
+<br>
 
 [1] F. C. Bull *et al.*, "World Health Organization 2020 guidelines on physical activity and sedentary behaviour," *British Journal of Sports Medicine*, vol. 54, no. 24, pp. 1451–1462, 2020, doi: 10.1136/bjsports-2020-102955.
 
@@ -632,8 +681,12 @@ HabitPet/
 
 [20] Terasic Inc., *DE10-Lite User Manual*, Hsinchu, Taiwan, 2020. [Online]. Available: http://de10-lite.terasic.com
 
+</details>
+
 ---
 
 <div align="center">
 <sub>HabitPet · Sistemas Embebidos · Universidad de las Américas Puebla · 2026</sub>
+<br>
+<sub><a href="#resumen">Volver al inicio</a></sub>
 </div>
