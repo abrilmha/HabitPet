@@ -16,10 +16,10 @@ Anellisse Herrera Maldonado · Abril Morales Huerta · José Manuel Daniel Moral
 
 <br>
 
-<a href="docs/reporte/HabitPet_Reporte.pdf"><b>Reporte final</b></a> &nbsp;|&nbsp;
+<a href="docs/reporte/HabitPet_ProyectoFinal.pdf"><b>Reporte final</b></a> &nbsp;|&nbsp;
 <a href="docs/manual/HabitPet_Manual_de_Usuario.pdf"><b>Manual de usuario</b></a> &nbsp;|&nbsp;
 <a href="docs/documentacion_tecnica.md"><b>Documentación técnica</b></a> &nbsp;|&nbsp;
-<a href="https://youtu.be/XXXXXXXXXXX"><b>Video de demostración</b></a>
+<a href="https://youtu.be/aRKNN2mRgys?si=QL9f3MGaEijI5lHL"><b>Video de demostración</b></a>
 
 </div>
 
