@@ -1,0 +1,67 @@
+<config>
+    <version>
+        3.1
+    </version>
+    <comment>
+    </comment>
+    <databases>
+        <database id="">*virtual*</database>
+        <database id="10a51d93757e1a22126bbac12f460100">sim_HabitPet.asdb</database>
+    </databases>
+    <gridshown/>
+    <signallists>
+        <signallist id="0">
+        <signal>/tb_HabitPet/clk</signal>
+        <signal>/tb_HabitPet/KEY</signal>
+        <signal>/tb_HabitPet/SW</signal>
+        <signal>/tb_HabitPet/BTN</signal>
+        <signal>/tb_HabitPet/LEDR</signal>
+        <signal>/tb_HabitPet/HEX0</signal>
+        <signal>/tb_HabitPet/HEX1</signal>
+        <signal>/tb_HabitPet/HEX2</signal>
+        <signal>/tb_HabitPet/HEX3</signal>
+        <signal>/tb_HabitPet/HEX4</signal>
+        <signal>/tb_HabitPet/HEX5</signal>
+        <signal>/tb_HabitPet/UART_TXD</signal>
+        <signal>/tb_HabitPet/errores</signal>
+        <signal>/tb_HabitPet/verifica_hex.e5</signal>
+        <signal>/tb_HabitPet/verifica_hex.e4</signal>
+        <signal>/tb_HabitPet/verifica_hex.e3</signal>
+        <signal>/tb_HabitPet/verifica_hex.e2</signal>
+        <signal>/tb_HabitPet/verifica_hex.e1</signal>
+        <signal>/tb_HabitPet/verifica_hex.e0</signal>
+        <signal>/tb_HabitPet/verifica_hex.txt</signal>
+        <signal>/tb_HabitPet/n_lat</signal>
+        <signal>/tb_HabitPet/n_tx</signal>
+        <signal>/tb_HabitPet/lat_d</signal>
+        <signal>/tb_HabitPet/tx_d</signal>
+        </signallist>
+    </signallists>
+    <timebases>
+        <timebase id="0">
+            <time start_time="0" end_time="270210657" />
+        </timebase>
+    </timebases>
+    <prefbases>
+        <prefbase id="0" >
+        </prefbase>
+    </prefbases>
+    <bookmarkbases>
+        <bookmarks id="0">
+        </bookmarks>
+    </bookmarkbases>
+    <cursorbases>
+        <cursors id="0">
+            <cursor value="263440000" label="Cursor 1" locked="0" />
+        </cursors>
+    </cursorbases>
+    <measurementbases>
+    </measurementbases>
+    <commentbases>
+        <comments id="0">
+        </comments>
+    </commentbases>
+    <views>
+        <view signallist="0" propertybase="0" prefbase="0" type="1" bookmarks="0" cursors="0" measurements="-1" comments="-1" />
+    </views>
+</config>

@@ -1,0 +1,73 @@
+<config>
+    <version>
+        3.1
+    </version>
+    <comment>
+    </comment>
+    <databases>
+        <database id="">*virtual*</database>
+        <database id="10a51d93757eca22126bca7332460600">sim_habit_tracker.asdb</database>
+    </databases>
+    <gridshown/>
+    <signallists>
+        <signallist id="0">
+        <signal>/tb_habit_tracker/clk</signal>
+        <signal>/tb_habit_tracker/rst</signal>
+        <signal>/tb_habit_tracker/hp</signal>
+        <signal>/tb_habit_tracker/fp</signal>
+        <signal>/tb_habit_tracker/fin</signal>
+        <signal>/tb_habit_tracker/hechos_hoy</signal>
+        <signal>/tb_habit_tracker/fallos_hoy</signal>
+        <signal>/tb_habit_tracker/hechos_ayer</signal>
+        <signal>/tb_habit_tracker/fallos_ayer</signal>
+        <signal>/tb_habit_tracker/racha</signal>
+        <signal>/tb_habit_tracker/hechos_hab</signal>
+        <signal>/tb_habit_tracker/fallos_hab</signal>
+        <signal>/tb_habit_tracker/pct_ayer</signal>
+        <signal>/tb_habit_tracker/dia_exitoso</signal>
+        <signal>/tb_habit_tracker/eval_p</signal>
+        <signal>/tb_habit_tracker/ocupado</signal>
+        <signal>/tb_habit_tracker/errores</signal>
+        <signal>/tb_habit_tracker/n_eval</signal>
+        <signal>/tb_habit_tracker/eval_d</signal>
+        <signal>/tb_habit_tracker/pulsos.mh</signal>
+        <signal>/tb_habit_tracker/pulsos.mf</signal>
+        <signal>/tb_habit_tracker/pulsos.n</signal>
+        <signal>/tb_habit_tracker/pulsos.k</signal>
+        <signal>/tb_habit_tracker/cierra_dia.dia</signal>
+        <signal>/tb_habit_tracker/cierra_dia.h_esp</signal>
+        <signal>/tb_habit_tracker/cierra_dia.f_esp</signal>
+        <signal>/tb_habit_tracker/cierra_dia.pct_esp</signal>
+        <signal>/tb_habit_tracker/cierra_dia.ex_esp</signal>
+        <signal>/tb_habit_tracker/cierra_dia.racha_esp</signal>
+        <signal>/tb_habit_tracker/cierra_dia.ne</signal>
+        </signallist>
+    </signallists>
+    <timebases>
+        <timebase id="0">
+            <time start_time="0" end_time="28514491" />
+        </timebase>
+    </timebases>
+    <prefbases>
+        <prefbase id="0" >
+        </prefbase>
+    </prefbases>
+    <bookmarkbases>
+        <bookmarks id="0">
+        </bookmarks>
+    </bookmarkbases>
+    <cursorbases>
+        <cursors id="0">
+            <cursor value="27800000" label="Cursor 1" locked="0" />
+        </cursors>
+    </cursorbases>
+    <measurementbases>
+    </measurementbases>
+    <commentbases>
+        <comments id="0">
+        </comments>
+    </commentbases>
+    <views>
+        <view signallist="0" propertybase="0" prefbase="0" type="1" bookmarks="0" cursors="0" measurements="-1" comments="-1" />
+    </views>
+</config>

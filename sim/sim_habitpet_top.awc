@@ -1,0 +1,84 @@
+<config>
+    <version>
+        3.1
+    </version>
+    <comment>
+    </comment>
+    <databases>
+        <database id="">*virtual*</database>
+        <database id="10a51d93757ee722126bd0e232460700">sim_habitpet_top.asdb</database>
+    </databases>
+    <gridshown/>
+    <signallists>
+        <signallist id="0">
+        <signal>/tb_habitpet_top/clk</signal>
+        <signal>/tb_habitpet_top/rst_n</signal>
+        <signal>/tb_habitpet_top/key_n</signal>
+        <signal>/tb_habitpet_top/sw</signal>
+        <signal>/tb_habitpet_top/mascara</signal>
+        <signal>/tb_habitpet_top/btn_n</signal>
+        <signal>/tb_habitpet_top/uart_txd</signal>
+        <signal>/tb_habitpet_top/latido</signal>
+        <signal>/tb_habitpet_top/despierto</signal>
+        <signal>/tb_habitpet_top/eval_dia</signal>
+        <signal>/tb_habitpet_top/uart_ocupado</signal>
+        <signal>/tb_habitpet_top/vista</signal>
+        <signal>/tb_habitpet_top/led_habito</signal>
+        <signal>/tb_habitpet_top/pendientes</signal>
+        <signal>/tb_habitpet_top/animo</signal>
+        <signal>/tb_habitpet_top/etapa</signal>
+        <signal>/tb_habitpet_top/hora</signal>
+        <signal>/tb_habitpet_top/desp_h</signal>
+        <signal>/tb_habitpet_top/dormir_h</signal>
+        <signal>/tb_habitpet_top/minuto</signal>
+        <signal>/tb_habitpet_top/segundo</signal>
+        <signal>/tb_habitpet_top/pct_ayer</signal>
+        <signal>/tb_habitpet_top/racha</signal>
+        <signal>/tb_habitpet_top/hechos_hoy</signal>
+        <signal>/tb_habitpet_top/fallos_hoy</signal>
+        <signal>/tb_habitpet_top/errores</signal>
+        <signal>/tb_habitpet_top/n_latido</signal>
+        <signal>/tb_habitpet_top/latido_d</signal>
+        <signal>/tb_habitpet_top/tramas_ok</signal>
+        <signal>/tb_habitpet_top/tramas_mal</signal>
+        <signal>/tb_habitpet_top/idx</signal>
+        <signal>/tb_habitpet_top/rb</signal>
+        <signal>/tb_habitpet_top/cx</signal>
+        <signal>/tb_habitpet_top/rx_uart.b</signal>
+        <signal>/tb_habitpet_top/verifica_dia.dia</signal>
+        <signal>/tb_habitpet_top/verifica_dia.h_esp</signal>
+        <signal>/tb_habitpet_top/verifica_dia.f_esp</signal>
+        <signal>/tb_habitpet_top/verifica_dia.pct_esp</signal>
+        <signal>/tb_habitpet_top/verifica_dia.racha_esp</signal>
+        <signal>/tb_habitpet_top/verifica_dia.animo_esp</signal>
+        <signal>/tb_habitpet_top/verifica_dia.etapa_esp</signal>
+        </signallist>
+    </signallists>
+    <timebases>
+        <timebase id="0">
+            <time start_time="0" end_time="12407494320" />
+        </timebase>
+    </timebases>
+    <prefbases>
+        <prefbase id="0" >
+        </prefbase>
+    </prefbases>
+    <bookmarkbases>
+        <bookmarks id="0">
+        </bookmarks>
+    </bookmarkbases>
+    <cursorbases>
+        <cursors id="0">
+            <cursor value="12096600000" label="Cursor 1" locked="0" />
+        </cursors>
+    </cursorbases>
+    <measurementbases>
+    </measurementbases>
+    <commentbases>
+        <comments id="0">
+        </comments>
+    </commentbases>
+    <views>
+        <view signallist="0" propertybase="0" prefbase="0" type="1" bookmarks="0" cursors="0" measurements="-1" comments="-1" />
+    </views>
+</config>

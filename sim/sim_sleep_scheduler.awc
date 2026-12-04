@@ -1,0 +1,68 @@
+<config>
+    <version>
+        3.1
+    </version>
+    <comment>
+    </comment>
+    <databases>
+        <database id="">*virtual*</database>
+        <database id="10a51d93757e7b24126ba50e39460c00">sim_sleep_scheduler.asdb</database>
+    </databases>
+    <gridshown/>
+    <signallists>
+        <signallist id="0">
+        <signal>/tb_sleep_scheduler/clk</signal>
+        <signal>/tb_sleep_scheduler/rst</signal>
+        <signal>/tb_sleep_scheduler/tmin</signal>
+        <signal>/tb_sleep_scheduler/hora</signal>
+        <signal>/tb_sleep_scheduler/minuto</signal>
+        <signal>/tb_sleep_scheduler/desp_in</signal>
+        <signal>/tb_sleep_scheduler/dur_in</signal>
+        <signal>/tb_sleep_scheduler/desp_h</signal>
+        <signal>/tb_sleep_scheduler/dormir_h</signal>
+        <signal>/tb_sleep_scheduler/despierto</signal>
+        <signal>/tb_sleep_scheduler/trig_dormir</signal>
+        <signal>/tb_sleep_scheduler/fin_dia</signal>
+        <signal>/tb_sleep_scheduler/errores</signal>
+        <signal>/tb_sleep_scheduler/prueba_dia.w</signal>
+        <signal>/tb_sleep_scheduler/prueba_dia.d</signal>
+        <signal>/tb_sleep_scheduler/prueba_dia.t</signal>
+        <signal>/tb_sleep_scheduler/prueba_dia.n_bed</signal>
+        <signal>/tb_sleep_scheduler/prueba_dia.n_fin</signal>
+        <signal>/tb_sleep_scheduler/prueba_dia.n_desp</signal>
+        <signal>/tb_sleep_scheduler/prueba_dia.d_ef</signal>
+        <signal>/tb_sleep_scheduler/prueba_dia.bed_esp</signal>
+        <signal>/tb_sleep_scheduler/prueba_dia.h_bed</signal>
+        <signal>/tb_sleep_scheduler/prueba_dia.m_bed</signal>
+        <signal>/tb_sleep_scheduler/prueba_dia.h_fin</signal>
+        <signal>/tb_sleep_scheduler/prueba_dia.m_fin</signal>
+        </signallist>
+    </signallists>
+    <timebases>
+        <timebase id="0">
+            <time start_time="0" end_time="473360989" />
+        </timebase>
+    </timebases>
+    <prefbases>
+        <prefbase id="0" >
+        </prefbase>
+    </prefbases>
+    <bookmarkbases>
+        <bookmarks id="0">
+        </bookmarks>
+    </bookmarkbases>
+    <cursorbases>
+        <cursors id="0">
+            <cursor value="461500000" label="Cursor 1" locked="0" />
+        </cursors>
+    </cursorbases>
+    <measurementbases>
+    </measurementbases>
+    <commentbases>
+        <comments id="0">
+        </comments>
+    </commentbases>
+    <views>
+        <view signallist="0" propertybase="0" prefbase="0" type="1" bookmarks="0" cursors="0" measurements="-1" comments="-1" />
+    </views>
+</config>

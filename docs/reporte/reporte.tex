@@ -1,0 +1,2378 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{spanish.ldf}{\usepackage[spanish,es-noshorthands,es-nopercent]{babel}}{\usepackage{babel}\babelprovide[import,main]{spanish}}
+\AtBeginDocument{\renewcommand{\tablename}{Tabla}\renewcommand{\listtablename}{Índice de tablas}}
+\usepackage{amsmath,amssymb} 
+\usepackage{graphicx} 
+\usepackage{float} 
+\usepackage{booktabs}
+\usepackage{geometry} 
+\usepackage{caption} 
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,automata,calc,shapes.geometric,fit,backgrounds}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{hyperref} 
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!60!black}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{3em}
+
+
+\newcommand{\pendiente}[1]{\textbf{[#1]}}
+\newcommand{\autores}{{Anellisse Herrera Maldonado, ID:181565} \and {Abril Morales Huerta, ID: 181278} \and {José Manuel Daniel Morales, ID:180843 }}
+\newcommand{\repo}{\url{https://github.com/abrilmha/HabitPet}}  
+
+% Estilo para código Verilog
+\lstdefinelanguage{VerilogHP}{
+  morekeywords={module,endmodule,input,output,wire,reg,always,assign,begin,end,if,else,case,endcase,
+    parameter,localparam,integer,posedge,default,function,endfunction,for,genvar,generate,endgenerate},
+  sensitive=true, morecomment=[l]{//}, morestring=[b]"}
+\lstset{language=VerilogHP, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!40!black}\itshape, frame=single, framerule=0.3pt, backgroundcolor=\color{gray!6},
+  columns=fullflexible, breaklines=true, xleftmargin=4pt, xrightmargin=4pt, aboveskip=6pt, belowskip=6pt,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1}
+
+\title{\textbf{HabitPet: mascota virtual para la formación de hábitos saludables implementada en una FPGA Intel MAX~10}}
+\author{\autores \\ \\ Universidad de las Américas Puebla (UDLAP) \\ Sistemas Embebidos --- Dr. Gerardo Díaz}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este trabajo presenta \emph{HabitPet}, un sistema embebido que fomenta
+hábitos saludables a través de Loti, una mascota virtual cuyo ánimo y
+crecimiento dependen del cumplimiento de cuatro hábitos: hidratación,
+pausas activas, descanso visual y sueño. Toda la lógica del sistema
+(reloj, recordatorios, evaluación diaria y máquinas de estados) se
+implementó en Verilog sobre una FPGA Intel MAX~10 (DE10-Lite) a 50~MHz,
+mientras que un ESP32, conectado por UART, se encarga de animar a Loti
+en una pantalla TFT. Los 12 módulos del diseño se verificaron con
+testbenches en Active-HDL, incluida una simulación de siete días de uso.
+La implementación ocupa solo el 3\,\% de los elementos lógicos y
+funcionó correctamente en hardware en modo demostración. Estos
+resultados muestran que una FPGA accesible es una plataforma viable
+para aplicaciones de bienestar personal.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} FPGA, Verilog, máquina de estados finitos, UART, hábitos saludables, mascota virtual, gamificación.
+
+% ===========================================================================
+\section{Introducción}
+% ===========================================================================
+
+\subsection{Planteamiento del problema y motivación}
+Las recomendaciones de salud pública coinciden en que muchos riesgos se reducen con conductas simples y repetidas. La Organización Mundial de la Salud, en sus guías de 2020, recomienda por primera vez reducir el tiempo sedentario en todos los grupos de edad, además de 150 a 300~minutos semanales de actividad moderada \cite{bull2020who}. El uso intensivo de pantallas produce fatiga visual digital, con prevalencias estimadas de 50\,\% o más entre usuarios de computadora; entre las medidas de manejo recomendadas están las pausas regulares de pantalla \cite{sheppard2018des}. La Academia Americana de Medicina del Sueño recomienda dormir 7 horas o más de forma regular \cite{watson2015sleep}, y el agua es un nutriente crítico cuya ingesta adecuada se relaciona con el rendimiento físico y cognitivo \cite{popkin2010water}.
+
+El problema no es conocer estas recomendaciones, sino sostenerlas y mantenerlas como hábitos. Un estudio sobre formación de hábitos en la vida real encontró que una conducta tarda en promedio 66~días en volverse automática, con un rango de 18 a 254 días \cite{lally2010habits}. Durante ese periodo la persona necesita recordatorios y motivación. La gamificación y las mascotas virtuales han mostrado efectos positivos sobre conductas de salud \cite{johnson2016gamification,lin2006fishnsteps,byrne2012pets}, pero casi todas las soluciones existentes dependen de un teléfono o un reloj inteligente, cuyos recordatorios compiten con muchas otras notificaciones.
+
+Nuestro proyecto de HabitPet propone un dispositivo dedicado: una mascota
+virtual física y práctica, pensada como dispositivo portátil, cuyo
+bienestar depende del
+cumplimiento de cuatro hábitos. El usuario confirma cada hábito con un
+pulsador y ve cómo Loti se alegra, se cansa o crece según su constancia.
+Todo el procesamiento se realiza en una FPGA, lo que permite gestionar
+en paralelo y de forma determinista los temporizadores, las entradas y
+las máquinas de estados.
+
+\subsection{Objetivos}
+\textbf{Objetivo general.} Diseñar, implementar y verificar sobre una
+FPGA Intel MAX~10 un sistema embebido que fomente cuatro hábitos
+saludables mediante una mascota virtual cuyo ánimo y crecimiento
+dependan de su cumplimiento diario, con toda la lógica del sistema
+ejecutada en la FPGA.
+
+\textbf{Objetivos específicos.}
+\begin{itemize}
+  \item Implementar en Verilog un reloj de tiempo real y un planificador de sueño que calcule la hora de dormir a partir de la hora de despertar y la duración del sueño.
+  \item Implementar recordatorios independientes para cada hábito, con confirmación por pulsador físico e indicador LED.
+   \item Registrar los hábitos cumplidos y no cumplidos, calcular el
+  porcentaje de cumplimiento diario sin recurrir a lógica combinacional
+  costosa (como divisores) y llevar la racha de días exitosos.
+  \item Diseñar dos máquinas de estados independientes:
+  \begin{itemize}
+      \item \textbf{Ánimo} (\texttt{SAD}, \texttt{TIRED}, \texttt{NORMAL},
+      \texttt{HAPPY}): sube un nivel con un cumplimiento $\geq 75$\,\% y
+      baja uno con un cumplimiento $\leq 25$\,\%.
+      \item \textbf{Crecimiento} (\texttt{EGG}, \texttt{BABY},
+      \texttt{YOUNG}, \texttt{ADULT}): avanza al alcanzar rachas de 3, 7
+      y 14 días exitosos, sin retroceder nunca de etapa.
+  \end{itemize}
+  \item Verificar cada módulo individualmente con simulaciones automáticas antes de integrarlo, y validar el sistema completo en la tarjeta DE10-Lite.
+  
+  \item Transmitir el estado completo a un ESP32 por UART a 115\,200~baud, 8N1, para su representación gráfica en una pantalla TFT.
+\end{itemize}
+
+\subsection{Alcance}
+El sistema abarca la lógica completa de la mascota, la interfaz local
+(pulsadores, interruptores, LEDs y displays de 7~segmentos) y el enlace
+UART con el ESP32. La confirmación de los hábitos es declarativa:
+el usuario indica cada cumplimiento con un pulsador, sin que el sistema
+mida automáticamente la ingesta de agua, la actividad física o el sueño;
+la incorporación de sensores se plantea como trabajo futuro. El estado
+de la mascota no se almacena en memoria no volátil, por lo que se
+pierde al apagar la tarjeta. Se definieron tres modos de operación:
+real, demostración y simulación (Sección~\ref{sec:modos}).
+
+\subsection{Organización del documento}
+La Sección~\ref{sec:edo} revisa el estado del arte y la originalidad de la propuesta. La Sección~\ref{sec:metodo} describe la metodología: requisitos, arquitectura, módulos, máquinas de estados, protocolo, restricciones de tiempo y estrategia de verificación. La Sección~\ref{sec:casos} presenta los casos de estudio, la Sección~\ref{sec:resultados} los resultados de simulación, síntesis y pruebas físicas, y la Sección~\ref{sec:comparativo} el análisis comparativo cualitativo y cuantitativo. Las conclusiones, el trabajo futuro y el repositorio se presentan en las Secciones~\ref{sec:conclusiones} y~\ref{sec:repo} respectivamente.
+
+% ===========================================================================
+\section{Estado del arte}\label{sec:edo}
+Para ubicar HabitPet se revisaron tres líneas de trabajo: el uso de
+elementos de juego para motivar conductas saludables, en particular las
+mascotas virtuales; las tecnologías de recordatorio y monitoreo, como
+aplicaciones y dispositivos vestibles; y las plataformas de hardware
+sobre las que se implementan estos sistemas. Al final de la sección se
+resume qué ofrece cada enfoque y qué hueco busca cubrir HabitPet.
+
+\subsection{Gamificación para la salud}
+La gamificación introduce elementos de juego, como progreso,
+retroalimentación y recompensas, en tareas cotidianas. Hamari
+\emph{et al.} encontraron que sus efectos son en general positivos, pero
+muy dependientes del contexto y de los usuarios
+\cite{hamari2014gamification}. En el área de salud, la revisión
+sistemática de Johnson \emph{et al.} identificó 19 trabajos con evidencia
+empírica: el 59\,\% reportó efectos positivos y el 41\,\% efectos mixtos,
+con resultados más claros para conductas de salud que para resultados
+cognitivos \cite{johnson2016gamification}. Aplicaciones comerciales como
+Habitica llevan esta idea a la gestión de hábitos mediante mecánicas de
+juego de rol \cite{habitica}. Entre los elementos de juego más comunes
+están la retroalimentación inmediata, las rachas y la progresión por
+niveles. Una forma particularmente atractiva de combinarlos es darles la
+apariencia de un personaje al que el usuario cuida: una mascota virtual.
+
+\subsection{Mascotas virtuales}
+Las mascotas virtuales, popularizadas por el Tamagotchi \cite{tamagotchi},
+se basan en un vínculo afectivo: el usuario cuida a un personaje que
+reacciona a su atención. Varios trabajos han aprovechado este vínculo
+para promover conductas saludables. En \emph{Fish'n'Steps}, Lin
+\emph{et al.} vincularon el conteo diario de pasos con el crecimiento y
+el estado emocional de un pez virtual; en un estudio de catorce semanas
+con diecinueve participantes, el juego funcionó como catalizador para
+promover el ejercicio y mejorar la actitud hacia la actividad física
+\cite{lin2006fishnsteps}. Byrne \emph{et al.} mostraron que adolescentes
+que cuidaban una mascota en el teléfono, la cual reaccionaba a sus
+elecciones de desayuno, tenían mayor probabilidad de desayunar
+\cite{byrne2012pets}, y Ahn \emph{et al.} compararon durante tres días a niños que fijaban metas
+de actividad física con ayuda de un perro virtual, que se volvía más
+atlético y aprendía trucos al cumplirlas, contra un grupo que usaba el
+mismo sistema sin la mascota; el grupo con mascota realizó 1.09~horas
+más de actividad física al día \cite{ahn2015virtual}. La evidencia, sin embargo, no es uniforme: un
+estudio de seis semanas con la aplicación \emph{FitPet} no encontró un
+aumento significativo de la actividad \cite{tong2015fitpet}. En el ámbito
+comercial, Finch vincula actividades de autocuidado con una mascota en el
+teléfono \cite{finch}.
+
+En general, estos trabajos muestran que el ánimo y el crecimiento de un
+personaje son una retroalimentación eficaz, aunque no garantizan el
+cambio de conducta. También comparten dos limitaciones: casi todos se
+enfocan en un solo hábito y dependen de un teléfono o una computadora. El
+Tamagotchi demuestra el atractivo de un dispositivo físico dedicado, pero
+no tiene relación con hábitos saludables.
+
+\subsection{Recordatorios y dispositivos de monitoreo}
+Otra línea de trabajo se enfoca en recordar al usuario cuándo
+actuar, sin recurrir a un personaje. Swartz \emph{et al.} evaluaron esta
+estrategia con trabajadores de oficina, a quienes enviaron cada hora un
+aviso para ponerse de pie, tanto en la computadora como en una pulsera.
+Con estos avisos, los participantes redujeron su tiempo sentado total en
+6.6\,\% y acortaron en 29\,\% su periodo sentado más largo
+\cite{swartz2014prompts}.
+
+Las pulseras y relojes inteligentes comerciales ofrecen avisos
+parecidos y, además, miden la actividad de forma automática. Aun así,
+medir no equivale a cambiar la conducta: estos dispositivos facilitan
+el cambio, pero no lo provocan por sí mismos \cite{patel2015wearables}.
+El ensayo IDEA lo ilustra bien: quienes usaron un dispositivo vestible
+junto con un programa para bajar de peso perdieron menos peso a los
+24~meses que quienes siguieron solo el programa (3.5 frente a 5.9~kg)
+\cite{jakicic2016idea}. A esto se suman barreras como el costo, el
+abandono del dispositivo y la privacidad \cite{piwek2016wearables}; en
+algunas aplicaciones de salud, por ejemplo, se ha detectado el envío de
+datos a servicios de terceros \cite{huckvale2019privacy}.
+
+Estos resultados apuntan a un problema de fondo: recordar una acción no
+es lo mismo que convertirla en hábito. Los recordatorios ayudan a
+repetir una conducta, pero por sí solos no la vuelven automática
+\cite{stawarz2015habits}. Además, formar un hábito toma tiempo: Lally
+\emph{et al.} observaron que se necesitan en promedio 66~días, con
+grandes diferencias entre personas \cite{lally2010habits}. Por ello, un
+sistema de recordatorios necesita algo que mantenga la motivación
+durante semanas, y eso es justamente lo que aporta una mascota virtual.
+
+
+\subsection{Plataformas de implementación: microcontrolador frente a FPGA}
+La mayoría de los sistemas revisados funcionan en teléfonos o
+microcontroladores. En estas plataformas, un solo procesador ejecuta
+todas las tareas, una después de otra. Si varias tareas necesitan
+atención al mismo tiempo, por ejemplo, dos temporizadores que vencen
+juntos y un botón que se presiona, el procesador debe atenderlas por
+turnos mediante interrupciones o, en el caso del teléfono, a través del
+sistema operativo. En la práctica esto funciona bien, pero hace más
+difícil asegurar cuánto tardará el sistema en responder.
+
+Una FPGA trabaja de forma distinta. En lugar de ejecutar un programa,
+se configura como un conjunto de circuitos digitales. Cada temporizador,
+filtro antirrebote y máquina de estados es un circuito independiente, y
+todos funcionan al mismo tiempo sin esperar su turno. Gracias a esto, el
+sistema responde siempre de la misma manera y en el mismo tiempo, sin
+importar cuántas tareas estén activas.
+
+Para que este diseño sea confiable, seguimos prácticas comunes en el
+diseño digital: sincronizadores de dos flip-flops para las entradas
+externas \cite{ginosar2011metastability}, antirrebote por muestreo
+estable \cite{ganssle2008debounce}, máquinas de estados escritas en dos
+bloques \cite{cummings2002fsm} y una UART controlada por pulsos de
+habilitación \cite{chu2008fpga}.
+
+Elegimos la FPGA por varias razones. Primero, permite simular cada
+módulo antes de programar la tarjeta: con testbenches pudimos comprobar
+el funcionamiento de cada parte del sistema, e incluso simular siete
+días completos de uso en pocos minutos. Segundo, las FPGA se usan
+ampliamente para crear prototipos de sistemas digitales, porque pueden
+reprogramarse tantas veces como sea necesario; esto nos permitió
+corregir errores y probar cambios rápidamente, sin modificar el
+hardware. Tercero, fue una plataforma accesible para implementar
+nuestro proyecto, ya que la tarjeta DE10-Lite incluye botones,
+interruptores, LEDs y displays listos para usar. Para un producto
+portátil final, un microcontrolador probablemente consumiría menos
+energía; sin embargo, para diseñar, probar y validar la lógica de
+HabitPet, la FPGA resultó la opción más adecuada.
+
+\subsection{Síntesis y originalidad}
+La revisión deja ver un hueco: las mascotas virtuales motivan, pero
+atienden un solo hábito y viven en un teléfono; los recordatorios y
+wearables avisan y miden, pero no ofrecen una retroalimentación
+emocional ni un modelo de cumplimiento diario. Ninguna de las soluciones
+revisadas reúne varios hábitos, recordatorios y una mascota en un
+dispositivo dedicado. La Tabla~\ref{tab:edo} resume esta comparación.
+
+\begin{table}[H]
+\centering
+\caption{Comparación cualitativa con soluciones relacionadas.}
+\label{tab:edo}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}*{4}{>{\raggedright\arraybackslash}X}>{\raggedright\arraybackslash}p{2.5cm}@{}}
+\toprule
+Característica & Fish'n'Steps \cite{lin2006fishnsteps} & Mascota móvil \cite{byrne2012pets} & Avisos en reloj/pulsera \cite{swartz2014prompts} & Habitica / Finch \cite{habitica,finch} & \textbf{HabitPet} \\ \midrule
+Plataforma & PC + podómetro & Teléfono & Reloj o pulsera & App móvil/web & \textbf{FPGA dedicada + pantalla} \\
+Hábitos & 1 (pasos) & 1 (desayuno) & 1 (ponerse de pie) & Definidos por el usuario & \textbf{4 simultáneos} \\
+Retroalimentación & Pez: ánimo y crecimiento & Mascota: ánimo & Vibración & Avatar o mascota & \textbf{Ánimo (4) y crecimiento (4)} \\
+Ventana de vencimiento & No & No & No & Diaria & \textbf{Sí, por hábito} \\
+Porcentaje y racha diaria & No & No & Parcial & Racha & \textbf{Sí} \\
+Horario de sueño & No & No & No & No & \textbf{Calculado} \\
+Ejecución determinista en hardware & No & No & No & No & \textbf{Sí} \\
+Medición automática & Sí (pasos) & No & Sí (movimiento) & No (manual) & No (pulsador) \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Originalidad.} Nuestro HabitPet combina en un solo dispositivo dedicado
+(i) cuatro hábitos con recordatorios independientes y ventanas de
+vencimiento, (ii) un modelo de cumplimiento diario que se traduce en dos
+máquinas de estados separadas, una reversible (ánimo) y otra monotónica
+(crecimiento), y (iii) una implementación íntegramente en hardware
+digital, en la que el microcontrolador externo solo dibuja. La separación
+entre ánimo y crecimiento es deliberada: el ánimo refleja el desempeño
+reciente y puede empeorar, mientras que el crecimiento recompensa la
+constancia y nunca se pierde.
+
+% ===========================================================================
+\section{Metodología}\label{sec:metodo}
+% ===========================================================================
+
+\subsection{Requisitos}
+La Tabla~\ref{tab:req} resume los requisitos funcionales y no funcionales que guiaron el diseño.
+
+\begin{table}[H]
+\centering
+\caption{Requisitos funcionales (RF), que describen qué hace el sistema,
+y requisitos no funcionales (RNF), que establecen las condiciones de
+calidad y diseño que debe cumplir.}
+\label{tab:req}
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+ID & Requisito \\ \midrule
+RF1 & Recordatorio de agua cada 30~min con 10~min para confirmar. \\
+RF2 & Recordatorio de pausa activa cada 60~min con 15~min para confirmar. \\
+RF3 & Recordatorio de descanso de pantalla cada 20~min con 5~min para confirmar. \\
+RF4 & Recordatorio de dormir a la hora calculada, con 30~min para confirmar. \\
+RF5 & Hora de dormir $=(h_{desp}+24-d)\bmod 24$, configurable con interruptores. \\
+RF6 & Conteo de cumplidos y no cumplidos, porcentaje diario y racha de días exitosos ($\geq 75$\,\%). \\
+RF7 & FSM de ánimo y FSM de crecimiento independientes, con las reglas de la Sección~\ref{sec:fsm}. \\
+RF8 & Transmisión del estado al ESP32 por UART 115\,200~baud, 8N1. \\ \midrule
+RNF1 & La FPGA ejecuta al menos el 80\,\% de la función principal; el ESP32 solo representa. \\
+RNF2 & Lógica síncrona con un único reloj de 50~MHz y señales de habilitación. \\
+RNF3 & Entradas externas sincronizadas y con antirrebote. \\
+RNF4 & Sin operaciones combinacionales costosas que impidan cerrar tiempos a 50~MHz. \\
+RNF5 & Parámetros configurables para simulación, demostración y operación real. \\
+RNF6 & Cada módulo verificado con simulación automática antes de integrarse. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Arquitectura general}
+La Figura~\ref{fig:habitpet_top} muestra la arquitectura de HabitPet. Todos
+los bloques dentro del recuadro punteado se implementan en la FPGA, y el
+sistema puede entenderse siguiendo el recorrido de las señales:
+
+\begin{enumerate}
+  \item \textbf{Entradas.} Los pulsadores e interruptores pasan primero
+  por sincronizadores de dos flip-flops y filtros antirrebote, que
+  convierten cada pulsación en un pulso limpio de un solo ciclo.
+  \item \textbf{Tiempo.} El generador \texttt{clk\_tick} produce un pulso
+  por segundo que alimenta al reloj de tiempo real (\texttt{rtc}). Este
+  lleva la hora actual y genera un pulso cada minuto.
+  \item \textbf{Recordatorios.} Con la hora y el pulso de minuto, el
+  planificador de sueño (\texttt{sleep\_scheduler}) determina cuándo
+  Loti duerme y despierta, y cuatro instancias de \texttt{habit\_sched}
+  controlan los recordatorios y ventanas de vencimiento de cada hábito.
+  \item \textbf{Registro.} Cada vez que un hábito se cumple o vence, el
+  registro (\texttt{habit\_tracker}) lo contabiliza. Al terminar el día,
+  calcula el porcentaje de cumplimiento, actualiza la racha y envía la
+  evaluación a las dos máquinas de estados (\texttt{mood\_fsm} y
+  \texttt{growth\_fsm}).
+  \item \textbf{Salidas.} El módulo \texttt{habitpet\_uart} empaqueta el
+  estado de Loti y lo envía al ESP32 por UART. Al mismo tiempo, los LEDs
+  y displays de la tarjeta muestran la hora y el estado del sistema.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.6\columnwidth}{!}{%
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    font=\small,
+    node distance=9mm and 11mm,
+    block/.style={
+        draw, rounded corners=3pt, align=center,
+        fill=gray!6, text width=2.9cm,
+        minimum height=11mm, inner sep=3pt
+    },
+    lbl/.style={font=\footnotesize, fill=white, inner sep=1.5pt, align=center}
+]
+
+% Fila 1: base de tiempo
+\node[block] (rtc) {\texttt{rtc}\\Hora actual};
+\node[block, left=of rtc]  (clk)   {\texttt{clk\_tick}\\Base de tiempo};
+\node[block, right=of rtc] (sleep) {\texttt{sleep\_scheduler}\\Horario de sueño};
+
+% Fila 2: recordatorios
+\node[block, below=of rtc] (sched) {\texttt{habit\_sched} $\times$\,4\\Recordatorios};
+\node[block, left=of sched] (db)   {\texttt{debounce}\\Pulsadores};
+
+% Fila 3: evaluación
+\node[block, below=of sched] (tracker) {\texttt{habit\_tracker}\\Evaluación diaria};
+
+% Fila 4: máquinas de estados
+\node[block, below left=9mm and -4mm of tracker]  (mood)   {\texttt{mood\_fsm}\\Estado de ánimo};
+\node[block, below right=9mm and -4mm of tracker] (growth) {\texttt{growth\_fsm}\\Etapa de crecimiento};
+
+% Fila 5: comunicación
+\node[block, below=27mm of tracker, fill=gray!18] (uart) {\texttt{habitpet\_uart}\\Trama UART};
+\node[below=10mm of uart, font=\small\bfseries] (esp) {ESP32 + pantalla};
+
+% Conexiones
+\draw[->] (clk) -- node[lbl, above] {1 Hz} (rtc);
+\draw[->] (rtc) -- node[lbl, above] {hora} (sleep);
+\draw[->] (rtc) -- node[lbl, right] {hora} (sched);
+\draw[->] (sleep.south) |- node[lbl, pos=0.25, left] {sueño /\\vigilia} ($(sched.east)+(0,0.2)$);
+\draw[->] ($(sleep.south)+(0.5,0)$) |- node[lbl, pos=0.3, right] {fin del día} (tracker.east);
+\draw[->] (db) -- node[lbl, above] {pulsos} (sched);
+\draw[->] (sched) -- node[lbl, right] {cumplido / perdido} (tracker);
+\draw[->] (tracker) -- node[lbl, above left=-1mm and -1mm] {evaluación} (mood);
+\draw[->] (tracker) -- (growth);
+\draw[->] (mood.south)   |- (uart.west);
+\draw[->] (growth.south) |- (uart.east);
+\draw[->] (tracker) -- node[lbl, pos=0.35] {\% y racha} (uart);
+\draw[->] (uart) -- node[lbl, right, pos=0.7] {UART, 115\,200 baud} (esp);
+
+% Recuadro de la FPGA
+\begin{scope}[on background layer]
+  \node[draw=black!50, dashed, rounded corners=5pt, inner sep=4mm,
+        fit=(clk)(sleep)(db)(uart)(mood)(growth)] (fpga) {};
+\end{scope}
+\node[anchor=south east, font=\footnotesize\bfseries, inner sep=2pt]
+  at (fpga.north east) {FPGA MAX 10};
+
+\end{tikzpicture}
+}
+\caption{Diagrama funcional de HabitPet. Todos los módulos dentro del
+recuadro punteado se ejecutan en la FPGA; el ESP32 solo recibe la trama
+y dibuja a Loti.}
+\label{fig:habitpet_top}
+\end{figure}
+
+\textbf{Protagonismo de la FPGA.} La Tabla~\ref{tab:reparto} detalla qué
+dispositivo realiza cada función. La FPGA se encarga de la adquisición
+de entradas, el control del tiempo, el procesamiento de los hábitos y la
+comunicación. El ESP32, en cambio, solo dibuja a Loti en la pantalla y
+no toma ninguna decisión sobre la mascota. Por eso, si se desconecta, la
+FPGA sigue funcionando y mostrando el estado en los LEDs y displays.
+
+\begin{table}[H]
+\centering
+\caption{Reparto de funciones entre la FPGA y el ESP32.}
+\label{tab:reparto}
+\small
+\begin{tabularx}{\textwidth}{@{}Xcc@{}}
+\toprule
+Función & FPGA & ESP32 \\ \midrule
+Sincronización y antirrebote de entradas & \checkmark & \\
+Reloj de tiempo real y horario de sueño & \checkmark & \\
+Recordatorios, ventanas de vencimiento y confirmación (×4) & \checkmark & \\
+Conteo, porcentaje diario (división) y racha & \checkmark & \\
+FSM de ánimo y FSM de crecimiento & \checkmark & \\
+Indicadores locales (10 LEDs, 6 displays) & \checkmark & \\
+Empaquetado de trama, suma de verificación y transmisión UART & \checkmark & \\
+Recepción, validación de trama y dibujo en TFT & & \checkmark \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Herramientas y materiales}
+\begin{table}[H]
+\centering
+\caption{Herramientas y materiales.}
+\label{tab:herr}
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Elemento & Descripción \\ \midrule
+Tarjeta & Terasic DE10-Lite con FPGA Intel MAX~10 10M50DAF484C7G (49\,760 elementos lógicos), oscilador de 50~MHz, 10 interruptores, 2 pulsadores, 10 LEDs, 6 displays de 7 segmentos, conector GPIO 2×20 y conector tipo Arduino \cite{terasic2020de10lite} \\
+Lenguaje & Verilog HDL (IEEE 1364-2005) \cite{ieee1364} \\
+Simulación & Aldec Active-HDL Student Edition \\
+Síntesis & Intel Quartus Prime Lite (proyecto creado para 21.1.1 y compilado también en 25.1) \\
+Pantalla & ESP32 DevKit (ESP32-WROOM-32) + shield TFT de 2.4'' paralelo de 8 bits (320×240), librerías MCUFRIEND\_kbv y Adafruit GFX \cite{mcufriend} \\
+Entradas externas & 4 pulsadores táctiles en protoboard conectados a GPIO[3:0] \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Principios de diseño}
+\begin{itemize}
+  \item \textbf{Un solo reloj.} Todo el diseño opera con el reloj de 50~MHz. No se generan relojes divididos; en su lugar, \texttt{clk\_tick} produce pulsos de un ciclo que actúan como habilitaciones. Esto evita dominios de reloj adicionales y permite analizar todas las rutas con una sola restricción.
+  \item \textbf{Sincronización y antirrebote.} Las entradas asíncronas pasan por dos flip-flops en serie para reducir la probabilidad de metaestabilidad \cite{ginosar2011metastability}. Como los rebotes mecánicos duran típicamente entre 1.6 y 6.2~ms \cite{ganssle2008debounce}, se exige que la entrada permanezca estable 20~ms.
+  \item \textbf{Reset síncrono.} KEY0 se sincroniza y se combina con un reset de encendido de 15 ciclos.
+  \item \textbf{Sin operaciones costosas.} El porcentaje se calcula con un divisor secuencial y la multiplicación por 100 con desplazamientos.
+  \item \textbf{Salidas registradas.} LEDs, displays y la línea TX salen de registros, sin glitches.
+  \item \textbf{Parámetros.} Periodos, ventanas, umbrales y velocidades son parámetros de Verilog.
+\end{itemize}
+
+\subsection{Descripción de los módulos}
+
+El diseño de HabitPet se desarrolló mediante una arquitectura modular,
+en la que cada módulo se encarga de una función específica dentro del
+sistema. Esta organización permitió dividir el problema en componentes
+más pequeños, facilitar su implementación y verificar individualmente
+su funcionamiento antes de realizar la integración completa.
+
+Los módulos se encargan de la generación de pulsos de habilitación,
+el procesamiento de entradas físicas, el manejo del tiempo, la
+programación de recordatorios, la evaluación del cumplimiento de
+hábitos, las transiciones de ánimo y crecimiento de Loti y la
+comunicación con el ESP32.
+
+Toda la lógica secuencial opera bajo un único reloj de 50~MHz,
+utilizando señales de habilitación para coordinar las operaciones
+que requieren diferentes escalas de tiempo.
+
+\subsubsection{\texttt{clk\_tick}: generador de pulsos de habilitación}
+
+El módulo \texttt{clk\_tick} tiene como propósito generar referencias
+temporales a partir del reloj principal de la FPGA. Debido a que la
+tarjeta DE10-Lite opera a una frecuencia de 50~MHz, es necesario
+establecer mecanismos que permitan realizar operaciones en intervalos
+de tiempo adecuados para el funcionamiento de HabitPet.
+
+Para ello, se implementó un contador parametrizable de
+$W=\lceil\log_2 \mathrm{DIV}\rceil$ bits, que genera un pulso de
+habilitación con duración de un ciclo de reloj cada vez que alcanza
+el valor $\mathrm{DIV}-1$. Posteriormente, el contador regresa a cero
+y comienza un nuevo periodo.
+
+El periodo entre pulsos se determina mediante:
+
+\begin{equation}
+T_{tick} = \frac{\mathrm{DIV}}{f_{clk}},
+\qquad
+\mathrm{DIV}=50\times10^{6}
+\;\Rightarrow\;
+T_{tick}=1~\text{s}.
+\label{eq:tick}
+\end{equation}
+
+En condiciones normales, se requieren 50 millones de ciclos de reloj
+para generar un pulso cada segundo. Para representar este conteo se
+necesita un contador de 26 bits.
+
+Se decidió utilizar pulsos de habilitación en lugar de generar
+relojes secundarios, con el propósito de mantener todos los módulos
+dentro de un mismo dominio de reloj y reducir posibles problemas
+de sincronización y temporización.
+
+La parametrización del divisor también permite adaptar la generación
+de pulsos a diferentes modos de funcionamiento sin modificar la
+estructura interna del módulo.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.5\columnwidth}{!}{%
+\begin{tikzpicture}[x=1cm, y=1cm, font=\small,
+    >={Stealth[length=2mm]},
+    sig/.style={thick},
+    lblsig/.style={left, font=\small}]
+
+% Resaltado de los ciclos con tick = 1
+\foreach \x in {0,4}{
+  \fill[gray!15] (\x,-0.15) rectangle ++(1,3.95);
+}
+
+% Rejilla de flancos de subida
+\foreach \x in {0,...,8}{
+  \draw[gray!45, dashed] (\x,-0.15) -- (\x,3.8);
+}
+
+% Nombres de las señales
+\node[lblsig] at (-0.15,3.2) {\texttt{clk}};
+\node[lblsig] at (-0.15,1.95) {\texttt{contador}};
+\node[lblsig] at (-0.15,0.6) {\texttt{tick}};
+
+% Reloj
+\draw[sig] (0,2.9)
+  \foreach \x in {0,...,7}{ -- (\x,3.5) -- (\x+0.5,3.5) -- (\x+0.5,2.9) -- (\x+1,2.9) };
+
+% Contador (estilo bus)
+\foreach \x in {0,...,7}{
+  \pgfmathtruncatemacro{\valor}{mod(\x,4)}
+  \draw (\x+0.1,1.65) -- (\x+0.9,1.65) -- (\x+1,1.95) -- (\x+0.9,2.25)
+        -- (\x+0.1,2.25) -- (\x,1.95) -- cycle;
+  \node at (\x+0.5,1.95) {\valor};
+}
+
+% Pulso de habilitación
+\draw[sig] (0,0.9) -- (1,0.9) -- (1,0.3) -- (4,0.3) -- (4,0.9)
+  -- (5,0.9) -- (5,0.3) -- (8,0.3);
+
+% Cotas
+\draw[<->] (0,-0.45) -- node[below] {$\mathrm{DIV} = 4$ ciclos} (4,-0.45);
+\draw[<->] (5,1.2) -- node[above, font=\footnotesize] {1 ciclo} (4,1.2);
+
+\end{tikzpicture}
+}
+\caption{Generación de pulsos de habilitación con $\mathrm{DIV} = 4$. El
+contador cuenta de 0 a $\mathrm{DIV}-1$ y \texttt{tick} vale 1 durante un
+solo ciclo de reloj cada $\mathrm{DIV}$ ciclos (zonas sombreadas).}
+\label{fig:clk_tick}
+\end{figure}
+\subsubsection{\texttt{debounce}: sincronizador y antirrebote}
+
+Los pulsadores físicos presentan rebotes mecánicos al ser presionados
+o liberados, lo que puede producir múltiples transiciones eléctricas
+durante una sola interacción. Además, debido a que estas entradas
+son externas a la FPGA, sus cambios no necesariamente coinciden
+con los flancos del reloj principal.
+
+Para atender ambos problemas, se implementó el módulo
+\texttt{debounce}, cuya función es sincronizar las entradas físicas
+y generar un único pulso válido por cada pulsación.
+
+Inicialmente, la señal de entrada pasa por dos flip-flops conectados
+en serie, reduciendo la probabilidad de propagación de estados
+metaestables. Posteriormente, un contador verifica que el nuevo
+nivel lógico permanezca estable durante una cantidad determinada
+de ciclos consecutivos.
+
+Una vez confirmado el cambio correspondiente a una pulsación,
+se genera un pulso de un ciclo de reloj. Mantener presionado el
+botón no produce confirmaciones adicionales.
+
+La latencia nominal del proceso se calcula mediante:
+
+\begin{equation}
+t_{db} =
+\frac{2+\mathrm{ESTABLE}}{f_{clk}} =
+\frac{2+10^{6}}{50\times10^{6}}
+\approx 20.00~\text{ms}.
+\label{eq:db}
+\end{equation}
+
+El intervalo de aproximadamente 20~ms permite filtrar las
+transiciones ocasionadas por el rebote mecánico sin introducir
+un retraso considerable para el usuario.
+
+Este módulo es fundamental para evitar que una sola pulsación
+sea interpretada como múltiples confirmaciones de hábitos.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.65\columnwidth}{!}{%
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    font=\small,
+    node distance=8mm,
+    block/.style={
+        draw, rounded corners=3pt, align=center,
+        fill=gray!6, text width=2.3cm,
+        minimum height=11mm, inner sep=3pt
+    },
+    group/.style={
+        draw=black!50, dashed, rounded corners=4pt,
+        inner xsep=4mm, inner ysep=3mm
+    },
+    gl/.style={font=\footnotesize\bfseries, anchor=south west, inner sep=2pt}
+]
+
+% Fila 1: sincronizador
+\node[block, fill=white] (btn) {Pulsador\\(asíncrono)};
+\node[block, right=of btn] (ff1) {Flip-flop 1};
+\node[block, right=of ff1] (ff2) {Flip-flop 2};
+
+% Fila 2: antirrebote
+\node[block, below=16mm of ff2] (cnt) {Contador de\\estabilidad (20~ms)};
+\node[block, left=14mm of cnt] (out) {Pulso de\\confirmación (1 ciclo)};
+
+\draw[->] (btn) -- (ff1);
+\draw[->] (ff1) -- (ff2);
+\draw[->] (ff2) -- node[right, font=\footnotesize] {señal sincronizada} (cnt);
+\draw[->] (cnt) -- node[above, font=\footnotesize, align=center] {estable} (out);
+
+\begin{scope}[on background layer]
+  \node[group, fit=(ff1)(ff2)] (gs) {};
+  \node[group, fit=(out)(cnt)] (ga) {};
+\end{scope}
+\node[gl] at (gs.north west) {Sincronizador};
+\node[gl] at (ga.north west) {Antirrebote};
+
+\end{tikzpicture}
+}
+\caption{Sincronizador y circuito antirrebote. Los dos flip-flops alinean
+la señal del pulsador con el reloj de 50~MHz; después, el contador solo
+genera el pulso de confirmación si la señal permanece estable durante
+20~ms.}
+\label{fig:debounce}
+\end{figure}
+
+\subsubsection{\texttt{rtc}: reloj de tiempo real}
+
+El módulo \texttt{rtc} se encarga de mantener la referencia temporal
+del sistema, proporcionando la hora actual en formato de 24 horas.
+Esta información es utilizada por los módulos responsables de
+programar los recordatorios y determinar el horario de sueño.
+
+Su implementación consiste en tres contadores:
+
+\begin{itemize}
+    \item Segundos: contador de 6 bits, con valores de 0 a 59.
+    \item Minutos: contador de 6 bits, con valores de 0 a 59.
+    \item Horas: contador de 5 bits, con valores de 0 a 23.
+\end{itemize}
+
+Cada pulso de segundo incrementa el contador correspondiente.
+Cuando los segundos alcanzan su valor máximo, regresan a cero
+e incrementan los minutos. De manera equivalente, al finalizar
+el minuto 59 se incrementa la hora, reiniciándose el conteo
+después de las 23:59:59.
+
+Adicionalmente, el módulo genera la señal \texttt{tick\_min},
+que indica el comienzo de un nuevo minuto. Esta señal se registra
+en el mismo flanco de reloj en el que se actualiza el contador,
+permitiendo que los demás módulos utilicen los valores temporales
+actualizados.
+
+El sistema también permite ajustar manualmente la hora mediante
+los controles físicos de la FPGA. Al activar SW7, el conteo
+automático se detiene temporalmente y KEY1 permite incrementar
+una hora o diez minutos, dependiendo de la selección de SW8.
+
+Esta funcionalidad permite establecer la hora inicial sin
+necesidad de modificar el código ni reprogramar la FPGA.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.75\columnwidth}{!}{%
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    font=\small,
+    node distance=16mm,
+    block/.style={
+        draw, rounded corners=3pt, align=center,
+        fill=gray!6, text width=2.1cm,
+        minimum height=14mm, inner sep=3pt
+    },
+    lbl/.style={font=\footnotesize, align=center}
+]
+
+\node[block] (sec)  {\textbf{Segundos}\\6 bits\\0--59};
+\node[block, right=of sec]  (min)  {\textbf{Minutos}\\6 bits\\0--59};
+\node[block, right=of min]  (hour) {\textbf{Horas}\\5 bits\\0--23};
+
+\node[above=7mm of sec] (tick) {\texttt{tick\_1s}};
+\draw[->] (tick) -- node[lbl, right] {$+1$} (sec);
+
+\draw[->] (sec) -- node[lbl, above] {$59 \to 0$} node[lbl, below] {$+1$} (min);
+\draw[->] (min) -- node[lbl, above] {$59 \to 0$} node[lbl, below] {$+1$} (hour);
+
+\draw[->] (min.south) -- ++(0,-7mm) node[below] {\texttt{tick\_min}};
+\draw[->] (hour.east) -- ++(6mm,0) node[right, lbl] {$23 \to 0$\\(nuevo día)};
+
+\end{tikzpicture}
+}
+\caption{Contadores en cascada del reloj de tiempo real. Cada contador
+avanza cuando el anterior pasa de su valor máximo a cero.}
+\label{fig:rtc}
+\end{figure}
+
+\subsubsection{\texttt{sleep\_scheduler}: horario de sueño}
+
+El módulo \texttt{sleep\_scheduler} determina los periodos de
+vigilia y descanso del usuario a partir de dos parámetros
+configurables: la hora de despertar y la duración del sueño.
+
+La hora de despertar $h_{desp}$ se obtiene mediante los
+interruptores SW[3:0], mientras que la duración del sueño se
+determina mediante:
+
+\begin{equation}
+d = 5 + \text{SW}[6{:}4].
+\end{equation}
+
+Esta configuración permite seleccionar una duración de sueño
+comprendida entre 5 y 12 horas.
+
+La hora de dormir se calcula mediante una operación modular
+que contempla el formato de 24 horas:
+
+\begin{equation}
+h_{dormir} = (h_{desp}+24-d)\bmod 24.
+\label{eq:dormir}
+\end{equation}
+
+Para evitar la implementación de un divisor en hardware, esta
+operación se realiza mediante un sumador de 6 bits y una
+resta condicional:
+
+\begin{equation}
+h_{dormir} =
+\begin{cases}
+h_{desp}+24-d-24, &
+\text{si } h_{desp}+24-d \geq 24,\\
+h_{desp}+24-d, &
+\text{en otro caso.}
+\end{cases}
+\end{equation}
+
+Por ejemplo, si el usuario establece las 7:00 como hora de
+despertar y una duración de sueño de ocho horas, el sistema
+determina automáticamente las 23:00 como hora de dormir.
+
+A partir de estos valores, el módulo genera tres señales
+principales:
+
+\begin{itemize}
+    \item \texttt{despierto}: indica si la hora actual pertenece
+    al periodo de vigilia.
+
+    \item \texttt{trig\_dormir}: genera un pulso al llegar
+    la hora establecida para dormir.
+
+    \item \texttt{fin\_dia}: genera un pulso al alcanzar
+    la hora de despertar, indicando el cierre del periodo
+    de evaluación.
+\end{itemize}
+
+La lógica contempla los horarios que atraviesan la medianoche,
+permitiendo identificar correctamente los periodos de sueño
+y vigilia.
+
+Una decisión importante del diseño fue establecer que el día
+de HabitPet comienza y termina a la hora de despertar, en lugar
+de utilizar la medianoche como referencia. De esta manera,
+el hábito de sueño se incluye dentro del periodo de evaluación
+al que corresponde.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.5\columnwidth}{!}{%
+\begin{tikzpicture}[
+    x=0.32cm,
+    y=0.8cm,
+    font=\small
+]
+
+% Periodos
+\draw[fill=gray!5] (0,0) rectangle (16,1);
+\draw[fill=gray!30] (16,0) rectangle (24,1);
+
+\node[align=center] at (8,0.5)
+{Vigilia\\16 h};
+
+\node[align=center] at (20,0.5)
+{Sueño\\8 h};
+
+% Horarios y dias
+\node[align=center,above] at (0,1.2)
+{Día 1\\\textbf{07:00}};
+
+\node[align=center,above] at (16,1.2)
+{Día 1\\\textbf{23:00}};
+
+\node[align=center,above] at (24,1.2)
+{Día 2\\\textbf{07:00}};
+
+% Marcas de eventos
+\foreach \x in {0,16,24}{
+    \draw (\x,1.2) -- (\x,-0.2);
+    \fill (\x,-0.2) circle (1.5pt);
+}
+
+% Descripcion de eventos
+\node[below,align=center] at (0,-0.2)
+{Despertar\\Inicio del ciclo};
+
+\node[below,align=center] at (16,-0.2)
+{Hora de dormir\\\texttt{trig\_dormir}};
+
+\node[below,align=center] at (24,-0.2)
+{Despertar\\\texttt{fin\_dia}};
+
+% Duracion total del ciclo
+\draw (0,-1.5) -- (0,-1.7)
+-- (24,-1.7) -- (24,-1.5);
+
+\node[below] at (12,-1.7)
+{Ciclo de evaluación: 24 horas};
+
+\end{tikzpicture}%
+}
+\caption{Ejemplo de un ciclo diario de HabitPet
+con ocho horas de sueño.}
+\label{fig:sleep_scheduler}
+\end{figure}
+
+\subsubsection{\texttt{habit\_sched}: programador de hábitos}
+
+El módulo \texttt{habit\_sched} es responsable de administrar
+la generación, confirmación y vencimiento de los recordatorios.
+Debido a que los cuatro hábitos presentan comportamientos
+similares, se diseñó un único módulo parametrizable que se
+instancia de manera independiente para cada uno de ellos.
+
+Los parámetros principales son:
+
+\begin{itemize}
+    \item \texttt{PERIODICO}: determina si el recordatorio
+    se genera periódicamente o mediante un disparo externo.
+
+    \item \texttt{PERIODO\_MIN}: establece el intervalo
+    entre recordatorios consecutivos.
+
+    \item \texttt{VENTANA\_MIN}: determina el tiempo
+    disponible para confirmar el hábito.
+\end{itemize}
+
+Los hábitos de hidratación, pausa activa y descanso visual
+operan de manera periódica durante el horario de vigilia.
+Por otro lado, el hábito de sueño se activa mediante la señal
+\texttt{trig\_dormir} del módulo \texttt{sleep\_scheduler}.
+
+Cuando se genera un recordatorio, la señal \texttt{pendiente}
+se activa y el contador \texttt{restante} se inicializa con
+la duración de la ventana de confirmación.
+
+A partir de ese momento, pueden presentarse dos resultados:
+el usuario confirma el hábito dentro del tiempo disponible
+o el recordatorio vence sin recibir una confirmación.
+
+La lógica encargada de identificar estos eventos se presenta
+en el Listado~\ref{lst:sched}.
+
+\begin{lstlisting}[
+caption={Lógica de eventos del módulo habit\_sched.v.},
+label={lst:sched}]
+wire cuenta   = habilita & hab_prev & tick_min;
+wire fin_per  = cuenta & (cnt_per == PER_M1);
+wire inicio   = (PERIODICO != 0) ? fin_per :
+                (habilita & disparo);
+wire vence    = pendiente & tick_min &
+                (restante <= 8'd1);
+wire ok_ahora = pendiente & boton;
+wire falla    = pendiente & ~boton &
+                (vence | inicio);
+\end{lstlisting}
+
+La señal \texttt{hecho\_p} indica que el hábito fue confirmado,
+mientras que \texttt{fallo\_p} representa un recordatorio que
+no fue atendido dentro del tiempo establecido.
+
+Se estableció que la confirmación del usuario tiene prioridad
+cuando coincide con el vencimiento del recordatorio. Asimismo,
+las pulsaciones realizadas sin un recordatorio pendiente no
+generan registros, evitando que el porcentaje de cumplimiento
+aumente artificialmente.
+
+Durante el horario de sueño, los recordatorios periódicos se
+deshabilitan y los pendientes se eliminan sin penalización.
+
+La reutilización de este módulo permite modificar los intervalos
+y ventanas de cada hábito mediante parámetros, sin duplicar
+la lógica de control.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.5\columnwidth}{!}{%
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    font=\small,
+    node distance=6mm and 10mm,
+    block/.style={
+        draw, rounded corners=3pt, align=center,
+        fill=gray!6, text width=3.8cm,
+        minimum height=9mm, inner sep=3pt
+    },
+    decision/.style={
+        diamond, draw, aspect=2, align=center,
+        fill=white, inner sep=1pt
+    },
+    lbl/.style={font=\footnotesize, align=center, fill=white, inner sep=1.5pt}
+]
+
+\node[block] (inicio) {Inicia el intervalo\\del hábito};
+\node[block, below=of inicio] (pendiente)
+    {Se activa el recordatorio\\\texttt{pendiente = 1}};
+\node[decision, below=of pendiente] (evento) {¿Qué ocurre\\primero?};
+
+\node[block, draw=black!70, fill=green!8, text width=3.2cm]
+      (ok) at ($(evento)+(-3.4,-2.0)$)
+    {\textbf{Hábito cumplido}\\\texttt{hecho\_p}};
+\node[block, draw=black!70, fill=red!8, text width=3.2cm]
+      (fail) at ($(evento)+(3.4,-2.0)$)
+    {\textbf{Hábito perdido}\\\texttt{fallo\_p}};
+
+\draw[->] (inicio) -- (pendiente);
+\draw[->] (pendiente) -- (evento);
+
+\draw[->] (evento.west) -| node[lbl, pos=0.25, above=1pt] {Se presiona\\el pulsador} (ok.north);
+\draw[->] (evento.east) -| node[lbl, pos=0.25, above=1pt] {Vence la\\ventana} (fail.north);
+
+\end{tikzpicture}
+}
+\caption{Proceso de confirmación y vencimiento de un recordatorio. Si ambos
+eventos ocurren en el mismo ciclo, se da prioridad a la confirmación.}
+\label{fig:habit_sched}
+\end{figure}
+
+\subsubsection{\texttt{habit\_tracker}: registro y evaluación diaria}
+
+El módulo \texttt{habit\_tracker} concentra la información
+generada por los cuatro programadores de hábitos y determina
+el desempeño diario del usuario.
+
+Para ello, utiliza contadores de 8 bits que almacenan los
+hábitos cumplidos y no cumplidos, tanto de manera global como
+individual. Los contadores incorporan saturación en 255 para
+evitar desbordamientos.
+
+Debido a que los recordatorios funcionan de manera independiente,
+el módulo contempla la posibilidad de recibir múltiples
+confirmaciones o vencimientos durante un mismo ciclo de reloj,
+registrando correctamente todos los eventos simultáneos.
+
+Al recibir la señal \texttt{fin\_dia}, los resultados del periodo
+se almacenan temporalmente y comienza el proceso de evaluación.
+
+El porcentaje de cumplimiento se obtiene mediante:
+
+\begin{equation}
+p =
+\left\lfloor \frac{100H}{H+F} \right\rfloor,
+\qquad
+p=0 \text{ si } H+F=0,
+\label{eq:pct}
+\end{equation}
+
+donde $H$ representa los hábitos cumplidos y $F$ los hábitos
+no cumplidos.
+
+Para reducir la complejidad de las operaciones aritméticas
+implementadas en hardware, el producto $100H$ se calcula
+mediante desplazamientos binarios y sumas:
+
+\begin{equation}
+100H = 64H + 32H + 4H.
+\end{equation}
+
+La división se realiza mediante un divisor restaurador
+secuencial de 15 iteraciones. En cada iteración se desplaza
+el resto parcial, se compara con el divisor y, cuando
+corresponde, se realiza una resta para determinar el siguiente
+bit del cociente.
+
+\begin{lstlisting}[
+caption={Operaciones del divisor restaurador.},
+label={lst:div}]
+wire [9:0] resto_sh = {resto[8:0], dvd[14]};
+wire       cabe     = (resto_sh >= {1'b0, dvs});
+wire [9:0] resto_rs = resto_sh - {1'b0, dvs};
+\end{lstlisting}
+
+El proceso de evaluación se organiza mediante una máquina
+de estados finitos compuesta por cuatro estados:
+
+\begin{itemize}
+    \item \texttt{S\_MUL}: cálculo del numerador.
+    \item \texttt{S\_DIV}: ejecución de la división secuencial.
+    \item \texttt{S\_UPD}: actualización de los resultados
+    y de la racha.
+    \item \texttt{S\_OUT}: generación de la señal que indica
+    que la evaluación ha concluido.
+\end{itemize}
+
+Se considera exitoso un día cuando el porcentaje de cumplimiento
+es igual o superior al 75\,\%. En este caso, la racha aumenta
+en una unidad; de lo contrario, se reinicia a cero.
+
+La evaluación completa requiere 18 ciclos de reloj, equivalentes
+a:
+
+\begin{equation}
+t_{eval} =
+\frac{18}{50\times10^{6}} =
+360~\text{ns}.
+\end{equation}
+
+Una vez concluida la evaluación, los resultados se utilizan
+para actualizar las máquinas de estados responsables del ánimo
+y crecimiento de Loti.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.5\columnwidth}{!}{%
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    font=\small,
+    node distance=6mm,
+    block/.style={
+        draw, rounded corners=3pt, align=center,
+        fill=gray!6, text width=5.4cm,
+        minimum height=11mm, inner sep=3pt
+    },
+    io/.style={align=center, font=\small},
+    note/.style={font=\footnotesize, align=left, text=black!70}
+]
+
+\node[io] (inicio) {Pulso \texttt{fin\_dia}};
+
+\node[block, below=of inicio] (mul)
+    {\texttt{S\_MUL}\\Calcula el numerador: $100 \cdot H$};
+\node[block, below=of mul] (div)
+    {\texttt{S\_DIV}\\Divide entre $H + F$};
+\node[block, below=of div] (upd)
+    {\texttt{S\_UPD}\\Actualiza el porcentaje y la racha};
+\node[block, below=of upd, fill=gray!18] (out)
+    {\texttt{S\_OUT}\\Activa el pulso \texttt{eval\_p}};
+
+\node[io, below=of out] (fin)
+    {Evaluación disponible para\\\texttt{mood\_fsm} y \texttt{growth\_fsm}};
+
+\draw[->] (inicio) -- (mul);
+\draw[->] (mul) -- (div);
+\draw[->] (div) -- (upd);
+\draw[->] (upd) -- (out);
+\draw[->] (out) -- (fin);
+
+% Nota lateral
+\node[note, right=5mm of div] {Si $H + F = 0$,\\el porcentaje es 0};
+
+\end{tikzpicture}
+}
+\caption{Secuencia de evaluación diaria en \texttt{habit\_tracker}, donde
+$H$ es el número de hábitos cumplidos y $F$ el de hábitos no cumplidos.
+Cada estado ocupa uno o más ciclos de reloj, lo que reparte el cálculo
+en el tiempo y evita un circuito combinacional grande.}
+\label{fig:habit_tracker}
+\end{figure}
+
+\subsubsection{\texttt{mood\_fsm}: máquina de estados de ánimo}
+
+El módulo \texttt{mood\_fsm} determina el estado emocional
+de Loti a partir del porcentaje de cumplimiento obtenido
+durante la evaluación diaria.
+
+Se implementó mediante una máquina de estados finitos de
+tipo Moore, en la que el estado de ánimo depende únicamente
+del estado actual de la máquina.
+
+Los cuatro estados se representan mediante una codificación
+de 2 bits:
+
+\begin{itemize}
+    \item \texttt{SAD} (00): triste.
+    \item \texttt{TIRED} (01): cansado.
+    \item \texttt{NORMAL} (10): normal.
+    \item \texttt{HAPPY} (11): feliz.
+\end{itemize}
+
+El estado inicial corresponde a \texttt{NORMAL}. Las
+transiciones se realizan al concluir la evaluación diaria,
+de acuerdo con las siguientes condiciones:
+
+\begin{itemize}
+    \item Si $p \geq 75$, el ánimo aumenta un nivel.
+    \item Si $26 \leq p \leq 74$, el ánimo se mantiene.
+    \item Si $p \leq 25$, el ánimo disminuye un nivel.
+\end{itemize}
+
+Los estados extremos funcionan como límites, por lo que Loti
+no puede superar el estado feliz ni descender por debajo
+del estado triste.
+
+Se decidió realizar transiciones graduales para representar
+el efecto acumulativo de los hábitos del usuario, evitando
+cambios abruptos en el estado emocional de la mascota.
+
+La salida del módulo se utiliza tanto en los indicadores
+luminosos de la FPGA como en la información transmitida
+al ESP32.
+
+\subsubsection{\texttt{growth\_fsm}: máquina de estados de crecimiento}
+
+El módulo \texttt{growth\_fsm} administra las etapas de
+desarrollo de Loti mediante una máquina de estados finitos
+independiente de la máquina de ánimo.
+
+Esta separación permite que el estado emocional cambie sin
+afectar directamente la etapa de crecimiento alcanzada.
+
+Los estados de crecimiento son:
+
+\begin{itemize}
+    \item \texttt{EGG} (00): huevo.
+    \item \texttt{BABY} (01): bebé.
+    \item \texttt{YOUNG} (10): joven.
+    \item \texttt{ADULT} (11): adulto.
+\end{itemize}
+
+Las transiciones se determinan mediante la racha de días
+exitosos proporcionada por el módulo \texttt{habit\_tracker}.
+Los umbrales establecidos para las etapas de crecimiento
+son de 3, 7 y 14 días consecutivos, respectivamente.
+
+A diferencia de la máquina de ánimo, las transiciones de
+crecimiento son unidireccionales. Si el usuario interrumpe
+su racha, Loti conserva la etapa alcanzada durante el
+funcionamiento del sistema.
+
+Esta decisión busca reconocer el progreso acumulado del
+usuario sin eliminar los logros obtenidos anteriormente.
+
+La etapa actual se codifica mediante una salida de 2 bits,
+utilizada por la interfaz gráfica para seleccionar la
+representación visual correspondiente.
+
+\subsubsection{\texttt{uart\_tx}: transmisor UART 8N1}
+
+El módulo \texttt{uart\_tx} permite transmitir información
+desde la FPGA hacia el ESP32 mediante comunicación serial
+asíncrona.
+
+Se implementó el formato UART 8N1, compuesto por un bit
+de inicio, ocho bits de datos, ningún bit de paridad y
+un bit de parada.
+
+El proceso de transmisión se controla mediante una máquina
+de estados finitos que recorre los estados de reposo,
+inicio, datos y parada. Los ocho bits de información se
+transmiten comenzando por el bit menos significativo (LSB).
+
+Debido a que el reloj principal opera a 50~MHz y la velocidad
+de transmisión seleccionada es de 115\,200~baud, se requiere
+determinar la cantidad de ciclos de reloj correspondientes
+a cada bit:
+
+\begin{equation}
+\mathrm{CPB} =
+\mathrm{round}\left(\frac{f_{clk}}{B}\right)
+=
+\mathrm{round}\left(
+\frac{50\times10^{6}}{115\,200}
+\right)
+=434.
+\label{eq:cpb}
+\end{equation}
+
+La velocidad efectiva de transmisión es:
+
+\begin{equation}
+B_{real} =
+\frac{50\times10^{6}}{434}
+\approx 115\,207~\text{baud}.
+\end{equation}
+
+La diferencia respecto a la velocidad nominal representa
+un error aproximado del 0.006\,\%, permitiendo mantener
+una comunicación compatible con la configuración del ESP32.
+
+El transmisor UART permite enviar bytes individuales sin
+delegar al ESP32 ninguna operación relacionada con la
+evaluación de hábitos.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.65\columnwidth}{!}{%
+\begin{tikzpicture}[x=1cm, y=1cm, font=\small,
+    >={Stealth[length=2mm]}]
+
+% Resaltar bits de inicio y parada
+\fill[gray!15] (1,0) rectangle (2,2.9);
+\fill[gray!15] (10,0) rectangle (11,2.9);
+
+% Límites de cada bit
+\foreach \x in {0,...,11}{
+  \draw[gray!50, dashed] (\x,0) -- (\x,2.9);
+}
+
+% Nombre y valor de cada bit
+\foreach \x/\nombre/\valor in {
+  0/Reposo/1, 1/Inicio/0, 2/D0/1, 3/D1/0, 4/D2/1, 5/D3/0,
+  6/D4/0, 7/D5/1, 8/D6/0, 9/D7/1, 10/Parada/1}{
+  \node[font=\scriptsize] at (\x+0.5,2.6) {\nombre};
+  \node at (\x+0.5,2.1) {\textbf{\valor}};
+}
+
+% Niveles lógicos
+\node[left, font=\footnotesize] at (0,1.6) {1};
+\node[left, font=\footnotesize] at (0,0.4) {0};
+
+% Forma de onda del byte 0xA5 (LSB primero)
+\draw[very thick]
+  (0,1.6) -- (1,1.6) -- (1,0.4) -- (2,0.4) -- (2,1.6) -- (3,1.6)
+  -- (3,0.4) -- (4,0.4) -- (4,1.6) -- (5,1.6) -- (5,0.4) -- (7,0.4)
+  -- (7,1.6) -- (8,1.6) -- (8,0.4) -- (9,0.4) -- (9,1.6) -- (11,1.6);
+
+% Cotas
+\draw[<->] (2,-0.35) -- node[below] {8 bits de datos (LSB primero)} (10,-0.35);
+\draw[<->] (1,-1.25) -- node[below] {10 bits transmitidos $\approx$ 86.8\,\textmu s} (11,-1.25);
+\draw[<->] (10,-0.35) -- node[below, font=\footnotesize, align=center] {1 bit\\8.68\,\textmu s} (11,-0.35);
+
+\end{tikzpicture}
+}
+\caption{Diagrama temporal de la transmisión UART 8N1 del byte
+\texttt{0xA5} (\texttt{10100101}) a 115\,200 baud. Los datos se envían del
+bit menos significativo (D0) al más significativo (D7), entre un bit de
+inicio y uno de parada (zonas sombreadas).}
+\label{fig:uart_tx}
+\end{figure}
+
+\subsubsection{\texttt{habitpet\_uart}: generación de tramas}
+
+El módulo \texttt{habitpet\_uart} organiza la información
+del sistema en una trama de 26 bytes y coordina su envío
+mediante el transmisor UART.
+
+La trama contiene información relacionada con la hora,
+los recordatorios pendientes, el estado de ánimo, la etapa
+de crecimiento, el porcentaje de cumplimiento, la racha
+y los resultados de los hábitos.
+
+Antes de iniciar cada transmisión, el módulo realiza una
+captura simultánea de las señales del sistema. Esto permite
+que todos los datos enviados correspondan a un mismo
+instante, evitando inconsistencias ocasionadas por cambios
+durante la transmisión.
+
+Los 23 bytes de datos se almacenan en un registro de
+desplazamiento de 184 bits:
+
+\begin{equation}
+23 \times 8 = 184~\text{bits}.
+\end{equation}
+
+El registro se desplaza ocho posiciones después de cada
+byte transmitido, evitando la necesidad de implementar
+un multiplexor de 26 entradas.
+
+Considerando que cada byte UART requiere diez bits,
+el tiempo nominal de transmisión de una trama completa es:
+
+\begin{equation}
+t_{trama} =
+\frac{26 \times 10}{115\,200}
+\approx 2.26~\text{ms}.
+\end{equation}
+
+El módulo genera diez tramas por segundo, lo que permite
+actualizar periódicamente la interfaz gráfica sin saturar
+el canal de comunicación.
+
+La estructura detallada de la trama se presenta en la
+Sección~\ref{sec:protocolo}.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.5\columnwidth}{!}{%
+\begin{tikzpicture}[
+    font=\small,
+    field/.style={draw, minimum height=12mm, align=center,
+                  inner sep=2pt, outer sep=0pt},
+    ctrl/.style={field, fill=gray!20, minimum width=20mm},
+    bytepos/.style={above, font=\footnotesize, text=black!70}
+]
+
+% Campos de la trama (uno junto a otro)
+\node[ctrl] (ini) {\texttt{0xA5}\\Inicio};
+\node[field, fill=gray!5, minimum width=50mm, right=0pt of ini] (dat)
+    {\textbf{Datos}\\23 bytes};
+\node[ctrl, right=0pt of dat] (xor) {XOR\\Verificación};
+\node[ctrl, right=0pt of xor] (fin) {\texttt{0x5A}\\Fin};
+
+% Posición de cada campo
+\node[bytepos] at (ini.north) {Byte 0};
+\node[bytepos] at (dat.north) {Bytes 1--23};
+\node[bytepos] at (xor.north) {Byte 24};
+\node[bytepos] at (fin.north) {Byte 25};
+
+% Contenido de los datos
+\node[draw, rounded corners=3pt, fill=gray!5, align=left,
+      inner sep=6pt, below=9mm of dat] (info)
+{\textbf{Contenido del campo de datos}\\[3pt]
+ $\bullet$ Hora actual y horario de sueño\\
+ $\bullet$ Estado de ánimo y etapa de crecimiento\\
+ $\bullet$ Recordatorios activos y tiempo restante\\
+ $\bullet$ Hábitos cumplidos y perdidos\\
+ $\bullet$ Porcentaje diario y racha};
+
+\draw[dashed] (dat.south west) -- (info.north west);
+\draw[dashed] (dat.south east) -- (info.north east);
+
+\end{tikzpicture}
+}
+\caption{Estructura de la trama que la FPGA envía al ESP32. Cada trama
+tiene 26~bytes y se transmite 10 veces por segundo. Los anchos de los
+campos son esquemáticos.}
+\label{fig:habitpet_uart}
+\end{figure}
+
+\subsubsection{\texttt{habitpet\_top}: integración del sistema}
+
+El módulo \texttt{habitpet\_top} constituye la unidad de
+integración de la lógica funcional de HabitPet.
+
+Su propósito es conectar los módulos individuales y
+coordinar el intercambio de señales entre ellos, manteniendo
+separadas las funciones internas de las asignaciones físicas
+de la tarjeta.
+
+Entre sus responsabilidades se encuentran la administración
+del reset, la sincronización de los interruptores, la
+selección de constantes según el modo de funcionamiento
+y la distribución de las señales temporales.
+
+Asimismo, establece las conexiones entre los programadores
+de hábitos, el registro de eventos, las máquinas de estados
+y el sistema de comunicación UART.
+
+Esta organización, que corresponde al diagrama de la
+Figura~\ref{fig:habitpet_top}, permite verificar el comportamiento
+integrado del sistema mediante simulaciones antes de realizar
+su implementación física.
+
+
+
+\subsubsection{\texttt{HabitPet}: interfaz física con la FPGA}
+
+El módulo \texttt{HabitPet} corresponde a la entidad de
+nivel superior utilizada durante la síntesis e implementación
+del proyecto en Quartus.
+
+Su función principal es establecer la conexión entre la
+lógica interna del sistema y los recursos físicos disponibles
+en la tarjeta DE10-Lite, incluyendo los interruptores,
+pulsadores, LEDs, displays de siete segmentos y pines
+de comunicación.
+
+Para representar los valores numéricos de la hora, el
+porcentaje de cumplimiento y la racha, se realiza una
+conversión de binario a BCD mediante el algoritmo
+\emph{double dabble}.
+
+Este algoritmo utiliza desplazamientos y sumas condicionales
+para obtener los dígitos decimales correspondientes,
+evitando operaciones de división decimal.
+
+Posteriormente, los valores BCD se convierten en los
+patrones necesarios para controlar los displays de siete
+segmentos, considerando que sus señales son activas en bajo.
+
+Finalmente, el módulo asigna los indicadores luminosos
+correspondientes a los recordatorios, el ánimo, el crecimiento
+y el estado de funcionamiento del dispositivo.
+
+La separación entre \texttt{habitpet\_top} y \texttt{HabitPet}
+permite mantener la lógica funcional independiente de las
+características físicas de la tarjeta, facilitando las
+simulaciones y futuras modificaciones del diseño.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.65\columnwidth}{!}{%
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    font=\small,
+    node distance=4mm and 14mm,
+    block/.style={
+        draw, rounded corners=3pt, align=center,
+        fill=gray!6, text width=2.6cm,
+        minimum height=9mm, inner sep=3pt
+    },
+    head/.style={font=\small\bfseries},
+    lbl/.style={font=\footnotesize, fill=white, inner sep=1.5pt}
+]
+
+% Entradas
+\node[block] (clk) {Reloj de 50~MHz};
+\node[block, below=of clk] (sw)  {Interruptores\\\texttt{SW[9:0]}};
+\node[block, below=of sw]  (key) {Botones\\\texttt{KEY0}, \texttt{KEY1}};
+\node[block, below=of key] (btn) {4 pulsadores\\externos (GPIO)};
+
+% FPGA
+\node[block, fill=gray!18, text width=3cm, minimum height=40mm, anchor=west]
+      (fpga) at ($(sw.east)!0.5!(key.east)+(14mm,0)$)
+  {\textbf{DE10-Lite}\\FPGA MAX~10\\[6pt]Toda la lógica\\de HabitPet};
+
+% Salidas locales
+\node[block, right=of fpga, yshift=9mm]  (led) {\textbf{LEDs}\\Estado de hábitos};
+\node[block, right=of fpga, yshift=-9mm] (hex) {\textbf{Displays}\\Hora y datos};
+
+% Visualización
+\node[block, below=12mm of fpga] (esp) {\textbf{ESP32}\\Solo dibuja};
+\node[block, right=of esp] (tft) {\textbf{Pantalla TFT}\\Muestra a Loti};
+
+% Encabezados
+\node[head, above=3mm of clk] {Entradas};
+\node[head] at (led |- {$(clk.north)+(0,3mm)$}) [anchor=south] {Salidas};
+
+% Conexiones
+\foreach \n in {clk, sw, key, btn}{
+  \draw[->] (\n.east) -- (\n.east -| fpga.west);
+}
+\draw[->] (led.west -| fpga.east) -- (led.west);
+\draw[->] (hex.west -| fpga.east) -- (hex.west);
+\draw[->] (fpga) -- node[lbl, right] {UART, 115\,200 baud} (esp);
+\draw[->] (esp) -- (tft);
+
+\end{tikzpicture}
+}
+\caption{Arquitectura física de HabitPet. La FPGA recibe todas las
+entradas y controla las salidas locales; el ESP32 solo recibe el estado
+por UART y lo dibuja en la pantalla TFT.}
+\label{fig:habitpet}
+\end{figure}
+
+
+
+\subsection{Máquinas de estados}\label{sec:fsm}
+El comportamiento de Loti depende de dos máquinas de estados
+independientes, presentadas en la sección anterior:
+\texttt{mood\_fsm}, que controla el ánimo, y \texttt{growth\_fsm}, que
+controla el crecimiento. Ambas comparten las mismas decisiones de
+diseño:
+
+\begin{itemize}
+  \item \textbf{Tipo Moore.} La salida es directamente el estado actual,
+  codificado en 2~bits. Esto hace que la salida sea estable durante
+  todo el día y que el ESP32 y los LEDs puedan leerla en cualquier
+  momento.
+  \item \textbf{Estilo de dos bloques.} Cada máquina separa la lógica
+  combinacional que calcula el estado siguiente del registro que lo
+  almacena, un estilo recomendado para obtener una síntesis predecible
+  \cite{cummings2002fsm}.
+  \item \textbf{Una transición al día como máximo.} Las máquinas solo
+  pueden cambiar de estado cuando reciben el pulso \texttt{eval\_p}
+  de \texttt{habit\_tracker}. El resto del tiempo conservan su estado.
+\end{itemize}
+
+La diferencia entre ambas está en la dirección de sus transiciones. La
+máquina de ánimo es \emph{reversible}: puede subir o bajar un nivel
+según el desempeño del día (Figura~\ref{fig:mood}). La máquina de
+crecimiento es \emph{monotónica}: solo avanza cuando la racha alcanza
+un umbral y nunca retrocede (Figura~\ref{fig:growth}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    >={Stealth[length=2.4mm]},
+    font=\small,
+    node distance=15mm,
+    every state/.style={
+        draw=black!75, line width=0.8pt, minimum size=20mm,
+        text width=18mm, align=center, inner sep=1pt
+    },
+    up/.style={->, line width=0.8pt, draw=green!45!black},
+    down/.style={->, line width=0.8pt, draw=red!60!black},
+    stay/.style={->, line width=0.6pt, draw=black!45},
+    lbl/.style={font=\footnotesize, fill=white, inner sep=1.5pt},
+    lblstay/.style={font=\footnotesize, text=black!60}
+]
+
+\node[state, fill=red!12]                    (sad)    {\textbf{SAD}\\[-1pt]{\footnotesize Triste}\\[1pt]\texttt{00}};
+\node[state, fill=orange!14, right=of sad]   (tired)  {\textbf{TIRED}\\[-1pt]{\footnotesize Cansado}\\[1pt]\texttt{01}};
+\node[state, fill=yellow!16, right=of tired, line width=1.4pt] (normal) {\textbf{NORMAL}\\[-1pt]{\footnotesize Normal}\\[1pt]\texttt{10}};
+\node[state, fill=green!14, right=of normal] (happy)  {\textbf{HAPPY}\\[-1pt]{\footnotesize Feliz}\\[1pt]\texttt{11}};
+
+\foreach \a/\b in {sad/tired, tired/normal, normal/happy}{
+  \draw[up] (\a) to[bend left=28] node[lbl, above] {$p \geq 75$} (\b);
+}
+\foreach \a/\b in {happy/normal, normal/tired, tired/sad}{
+  \draw[down] (\a) to[bend left=28] node[lbl, below] {$p \leq 25$} (\b);
+}
+
+\draw[stay] (sad.112)   to[out=112,in=68,looseness=4] node[lblstay, above] {$p < 75$} (sad.68);
+\draw[stay] (tired.112) to[out=112,in=68,looseness=4] node[lblstay, above] {$25 < p < 75$} (tired.68);
+\draw[stay] (happy.112) to[out=112,in=68,looseness=4] node[lblstay, above] {$p > 25$} (happy.68);
+\draw[stay] (normal.112) to[out=112,in=68,looseness=4] node[lblstay, above] {$25 < p < 75$} (normal.68);
+
+\draw[<-, line width=0.8pt] (normal.south) -- ++(0,-9mm) node[below, font=\footnotesize] {\texttt{reset}};
+
+\end{tikzpicture}
+\caption{Diagrama de estados de \texttt{mood\_fsm}, donde $p$ es el
+porcentaje de cumplimiento del día. Las flechas verdes suben un nivel,
+las rojas bajan uno y las grises conservan el estado. Las transiciones
+solo ocurren con el pulso \texttt{eval\_p}.}
+\label{fig:mood}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    >={Stealth[length=2.4mm]},
+    font=\small,
+    node distance=15mm,
+    every state/.style={
+        draw=black!75, line width=0.8pt, minimum size=20mm,
+        text width=18mm, align=center, inner sep=1pt
+    },
+    up/.style={->, line width=0.8pt, draw=blue!55!black},
+    stay/.style={->, line width=0.6pt, draw=black!45},
+    lbl/.style={font=\footnotesize, fill=white, inner sep=1.5pt},
+    lblstay/.style={font=\footnotesize, text=black!60}
+]
+
+\node[state, fill=blue!5, line width=1.4pt]    (egg)   {\textbf{EGG}\\[-1pt]{\footnotesize Huevo}\\[1pt]\texttt{00}};
+\node[state, fill=blue!11, right=of egg]       (baby)  {\textbf{BABY}\\[-1pt]{\footnotesize Bebé}\\[1pt]\texttt{01}};
+\node[state, fill=blue!18, right=of baby]      (young) {\textbf{YOUNG}\\[-1pt]{\footnotesize Joven}\\[1pt]\texttt{10}};
+\node[state, fill=blue!26, right=of young, accepting, accepting distance=1.3mm] (adult) {\textbf{ADULT}\\[-1pt]{\footnotesize Adulto}\\[1pt]\texttt{11}};
+
+\draw[up] (egg)   -- node[lbl, above] {$r \geq 3$}  (baby);
+\draw[up] (baby)  -- node[lbl, above] {$r \geq 7$}  (young);
+\draw[up] (young) -- node[lbl, above] {$r \geq 14$} (adult);
+
+\draw[stay] (baby.112)  to[out=112,in=68,looseness=4] node[lblstay, above] {$r < 7$}  (baby.68);
+\draw[stay] (young.112) to[out=112,in=68,looseness=4] node[lblstay, above] {$r < 14$} (young.68);
+\draw[stay] (adult.112) to[out=112,in=68,looseness=4] node[lblstay, above] {siempre} (adult.68);
+\draw[stay] (egg.112)   to[out=112,in=68,looseness=4] node[lblstay, above] {$r < 3$}  (egg.68);
+
+\draw[<-, line width=0.8pt] (egg.west) -- ++(-9mm,0) node[left, font=\footnotesize] {\texttt{reset}};
+
+% Línea de tiempo de días
+\draw[->, black!50, line width=0.6pt] ($(egg.south)+(0,-8mm)$) -- ($(adult.south)+(12mm,-8mm)$)
+  node[right, font=\footnotesize, text=black!60] {días};
+\foreach \n/\d in {egg/0, baby/3, young/7, adult/14}{
+  \draw[black!50, line width=0.6pt] ($(\n.south)+(0,-6.8mm)$) -- ++(0,-2.4mm)
+    node[below, font=\footnotesize, text=black!60] {\d};
+}
+
+\end{tikzpicture}
+\caption{Diagrama de estados de \texttt{growth\_fsm}, donde $r$ es la racha
+de días exitosos. El crecimiento solo avanza: si la racha se rompe, Loti
+conserva la etapa alcanzada. El doble círculo indica la etapa final.}
+\label{fig:growth}
+\end{figure}
+
+\subsubsection*{Implementación en Verilog}
+El Listado~\ref{lst:mood} muestra la lógica de estado siguiente de
+\texttt{mood\_fsm}. Como los estados están codificados en orden, de
+\texttt{SAD} = 00 a \texttt{HAPPY} = 11, subir o bajar un nivel
+equivale a sumar o restar uno al estado; las condiciones adicionales
+evitan pasar de los extremos.
+
+\begin{lstlisting}[caption={Lógica de estado siguiente de mood\_fsm.v.},label={lst:mood}]
+always @(*) begin
+    sig = animo;                       // por defecto, conserva el ánimo
+    if (eval_p) begin
+        if (pct >= 7'd75 && animo != HAPPY)
+            sig = animo + 2'd1;        // sube un nivel
+        else if (pct <= 7'd25 && animo != SAD)
+            sig = animo - 2'd1;        // baja un nivel
+    end
+end
+\end{lstlisting}
+
+La lógica de \texttt{growth\_fsm} sigue la misma estructura
+(Listado~\ref{lst:growth}). Por defecto, el estado siguiente es igual al
+actual (\texttt{sig = etapa}), de modo que la máquina solo avanza
+cuando llega \texttt{eval\_p} y la racha supera el umbral
+correspondiente. Como ningún caso asigna una etapa anterior, la
+máquina no puede retroceder por construcción.
+
+
+\begin{lstlisting}[caption={Lógica de estado siguiente de growth\_fsm.v.},label={lst:growth}]
+always @(*) begin
+    sig = etapa;                 // por defecto, conserva la etapa
+    if (eval_p) begin
+        case (etapa)
+            EGG:     if (racha >= DIAS_BABY)  sig = BABY;
+            BABY:    if (racha >= DIAS_YOUNG) sig = YOUNG;
+            YOUNG:   if (racha >= DIAS_ADULT) sig = ADULT;
+            default: sig = ADULT;   // estado final
+        endcase
+    end
+end
+\end{lstlisting}
+
+
+\subsection{Protocolo de comunicación FPGA--ESP32}\label{sec:protocolo}
+La FPGA envía al ESP32 una trama de 26~bytes diez veces por segundo. La
+trama sigue un formato fijo: un byte de inicio, 23~bytes de datos, un
+byte de verificación y un byte de fin (Tabla~\ref{tab:trama}). Los
+bytes de inicio (\texttt{0xA5}) y fin (\texttt{0x5A}) permiten al ESP32
+identificar dónde empieza y termina cada trama dentro del flujo
+continuo de datos.
+
+Para detectar errores de transmisión, el byte~24 contiene una suma de
+verificación calculada como la operación XOR de los 23~bytes de datos:
+\begin{equation}
+\mathrm{CHK} = b_1 \oplus b_2 \oplus \cdots \oplus b_{23}.
+\label{eq:chk}
+\end{equation}
+Esta verificación requiere muy poca lógica en la FPGA y detecta
+cualquier error que cambie un solo bit de la trama, aunque no todos los
+errores que afectan a varios bits a la vez.
+
+\begin{table}[H]
+\centering
+\caption{Estructura de la trama UART (26~bytes, 10~tramas por segundo).}
+\label{tab:trama}
+\small
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Byte} & \textbf{Campo} & \textbf{Descripción} \\ \midrule
+0      & Inicio        & \texttt{0xA5}, marca el inicio de la trama \\ \midrule
+1--3   & Hora actual   & Hora, minuto y segundo \\
+10--11 & Horario       & Hora de despertar y hora de dormir \\ \midrule
+4      & Estado        & Bits [1:0]: ánimo; [3:2]: etapa; [4]: despierto;
+                         [5]: día anterior exitoso \\
+5      & Recordatorios & Bits [3:0]: recordatorio pendiente de cada hábito \\
+20--23 & Tiempo restante & Minutos restantes de cada recordatorio \\ \midrule
+6      & Porcentaje    & Cumplimiento del último día evaluado \\
+7      & Racha         & Días exitosos consecutivos \\
+8--9   & Totales del día & Hábitos cumplidos y no cumplidos hoy \\
+12--15 & Cumplidos     & Hábitos cumplidos hoy, uno por hábito \\
+16--19 & No cumplidos  & Hábitos no cumplidos hoy, uno por hábito \\ \midrule
+24     & Verificación  & CHK, según la Ecuación~\eqref{eq:chk} \\
+25     & Fin           & \texttt{0x5A}, marca el fin de la trama \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+Del lado del ESP32, cada trama se valida en tres pasos antes de usarla:
+
+\begin{enumerate}
+  \item Busca el byte de inicio \texttt{0xA5} y lee los 25~bytes
+  siguientes.
+  \item Calcula el XOR de los bytes de datos y lo compara con CHK.
+  \item Comprueba que el último byte sea \texttt{0x5A}.
+\end{enumerate}
+
+Solo si la trama pasa las tres verificaciones se actualiza la pantalla;
+en caso contrario, se descarta y el ESP32 espera la siguiente. Esto
+también resuelve el caso en que el valor \texttt{0xA5} aparezca dentro
+de los datos: una trama mal sincronizada no pasa la verificación y se
+descarta. Por último, si el ESP32 no recibe ninguna trama válida
+durante 1.5~s, lo que equivale a unas 15~tramas perdidas, muestra el
+aviso \textsc{sin señal} para indicar que se perdió la comunicación
+con la FPGA.
+
+\subsection{Modos de operación}\label{sec:modos}
+Un mismo diseño debe poder usarse durante un día real, mostrarse en
+una presentación de pocos minutos y simularse en un testbench. Para
+lograrlo, el parámetro \texttt{MODO} selecciona las constantes de tiempo
+del sistema sin modificar su lógica. Se definieron tres modos
+(Tabla~\ref{tab:modos}):
+
+\begin{itemize}
+  \item \textbf{Real (\texttt{MODO} = 0).} Es el modo de uso diario. El
+  reloj avanza en tiempo real y los periodos y ventanas de los hábitos
+  se miden en minutos.
+  \item \textbf{Demostración (\texttt{MODO} = 1).} Los hábitos usan los
+  mismos valores que en el modo real, pero en segundos, de modo que los
+  recordatorios aparecen y vencen en cuestión de segundos. Además, el
+  \emph{avance rápido} (\texttt{SW8} arriba y \texttt{SW7} abajo)
+  adelanta el reloj un minuto cada 0.1~s y congela los hábitos. Así, un
+  día completo transcurre en unos 2.4~minutos, lo que permite llegar a
+  la noche y cerrar el día durante una presentación.
+  \item \textbf{Simulación (\texttt{MODO} = 2).} Cada segundo del reloj
+  dura un solo ciclo, por lo que un día completo ocupa 86\,400 ciclos
+  (1.7~ms a 50~MHz). Este modo permite simular varios días de uso en
+  los testbenches en poco tiempo.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Modos de operación y constantes de tiempo.}
+\label{tab:modos}
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X l l@{}}
+\toprule
+\textbf{Modo} & \textbf{Reloj} & \textbf{Hábitos} & \textbf{Uso} \\ \midrule
+0, real         & 1~s real = 1~s & Minutos & Uso diario \\
+1, demostración & 1~s real = 1~s; avance rápido: 1~min cada 0.1~s & Segundos & Presentación \\
+2, simulación   & 1~ciclo = 1~s (un día = 86\,400 ciclos) & Minutos & Testbenches \\ \bottomrule
+\end{tabularx}
+
+\vspace{8pt}
+
+\begin{tabular}{@{}l c c@{}}
+\toprule
+\textbf{Hábito} & \textbf{Periodo} & \textbf{Ventana} \\ \midrule
+Hidratación     & 30 & 10 \\
+Pausa activa    & 60 & 15 \\
+Descanso visual & 20 & 5 \\
+Sueño           & Hora de dormir & 30 \\ \bottomrule
+\end{tabular}
+
+\vspace{4pt}
+{\footnotesize Periodo y ventana en minutos (modos 0 y 2) o en segundos (modo 1).}
+\end{table}
+
+
+\subsection{Interfaz física y conexiones}
+La Tabla~\ref{tab:pines} resume las asignaciones de pines más
+relevantes de la DE10-Lite. La lista completa, con 76~pines, se
+encuentra en el archivo \texttt{HabitPet\_pines.tcl} del repositorio.
+
+\subsubsection{Pulsadores de hábitos} 
+Los cuatro pulsadores externos se
+conectan entre un pin GPIO y tierra, y aprovechan la resistencia de
+\emph{pull-up} débil interna de la FPGA. Por ello, cada entrada lee 1
+en reposo y 0 al presionarse, es decir, es activa en bajo; de ahí el
+sufijo \texttt{\_N} en el nombre de la señal. Esta configuración evita
+agregar resistencias externas en la protoboard.
+
+\subsubsection{Enlace con el ESP32} 
+La línea de transmisión UART va
+directamente de la FPGA al ESP32, sin convertidor de niveles, porque
+ambos dispositivos trabajan con 3.3~V. Las tierras de las dos tarjetas
+deben estar unidas para que ambas interpreten los niveles lógicos con
+la misma referencia. La Figura~\ref{fig:hw} muestra el montaje
+completo.
+
+\begin{table}[H]
+\centering
+\caption{Asignación de los pines principales de la DE10-Lite.}
+\label{tab:pines}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\textbf{Señal} & \textbf{Pin FPGA} & \textbf{Conexión} & \textbf{Estándar E/S} \\ \midrule
+\texttt{MAX10\_CLK1\_50} & P11 & Oscilador de 50~MHz & 3.3-V LVTTL \\
+\texttt{KEY[0]}, \texttt{KEY[1]} & B8, A7 & Botones de la tarjeta (reset y ajuste) & 3.3~V Schmitt \\
+\texttt{BTN\_HAB\_N[0..3]} & V10, W10, V9, W9 & GPIO JP1, pines 1--4 (pulsadores de hábitos) & 3.3-V LVTTL con \emph{pull-up} \\
+\texttt{UART\_TXD} & AB6 & Arduino IO1 $\rightarrow$ GPIO35 del ESP32 & 3.3-V LVTTL, 8~mA \\
+\texttt{SW}, \texttt{LEDR}, \texttt{HEX0}--\texttt{HEX5} & Ver repositorio & Interruptores, LEDs y displays de la tarjeta & 3.3-V LVTTL \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.46\textwidth}
+  \centering
+  \includegraphics[height=4.5cm]{imagenes/hw_tarjeta_proto.jpg}
+  \caption{DE10-Lite conectada a la protoboard.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.24\textwidth}
+  \centering
+  \includegraphics[height=4.5cm]{imagenes/hw_protoboard.jpg}
+  \caption{Pulsadores de hábitos.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.25\textwidth}
+  \centering
+  \includegraphics[height=4.5cm]{imagenes/hw_tft_shield.jpg}
+  \caption{Shield TFT de 2.4\,in.}
+\end{subfigure}
+\caption{Montaje físico del prototipo.}
+\label{fig:hw}
+\end{figure}
+
+
+
+\subsection{Restricciones de tiempo}
+Para que Quartus verifique que el diseño funciona a 50~MHz, el archivo
+\texttt{HabitPet.sdc} le indica cuál es el reloj del sistema y qué rutas
+debe analizar (Listado~\ref{lst:sdc}). La primera línea declara el reloj
+de 50~MHz, es decir, un periodo de 20~ns. La segunda agrega
+automáticamente los márgenes de incertidumbre del reloj, como la
+variación entre flancos, para que el análisis sea más realista.
+
+\begin{lstlisting}[language={},caption={Restricciones de tiempo (HabitPet.sdc).},label={lst:sdc}]
+create_clock -name CLK50 -period 20.000 [get_ports {MAX10_CLK1_50}]
+derive_clock_uncertainty
+set_false_path -from [get_ports {KEY[*]}]
+set_false_path -from [get_ports {SW[*]}]
+set_false_path -from [get_ports {BTN_HAB_N[*]}]
+set_false_path -to   [get_ports {LEDR[*]}]
+set_false_path -to   [get_ports {HEX0[*] HEX1[*] HEX2[*] HEX3[*] HEX4[*] HEX5[*]}]
+set_false_path -to   [get_ports {UART_TXD}]
+\end{lstlisting}
+
+Las demás líneas declaran como \emph{false paths} las rutas que no
+necesitan cumplir con el periodo de 20~ns, para que Quartus no las
+analice:
+
+\begin{itemize}
+  \item \textbf{Entradas.} Los botones, interruptores y pulsadores
+  cambian de forma asíncrona, cuando el usuario los presiona, y no
+  guardan ninguna relación con el reloj. Su temporización ya está
+  resuelta por los sincronizadores de dos flip-flops, que alinean cada
+  señal con el reloj antes de usarla.
+  \item \textbf{Salidas.} Los LEDs, displays y la línea UART cambian
+  mucho más lento que el reloj. Por ejemplo, un bit UART dura
+  8.68~\textmu s, más de 400 veces el periodo de 20~ns, por lo que un
+  retardo de unos nanosegundos en la salida no afecta su
+  funcionamiento.
+\end{itemize}
+
+Sin estas exclusiones, Quartus reportaría violaciones de tiempo en
+rutas que, en la práctica, no pueden fallar.
+
+\subsection{Estrategia de verificación}
+El diseño se verificó en tres niveles, de lo particular a lo general.
+Cada nivel solo se abordó después de completar el anterior, de modo
+que los errores se detectaran lo antes posible y en el módulo donde se
+originaban.
+
+\begin{enumerate}
+  \item \textbf{Unitaria.} Cada módulo tiene un testbench
+  \emph{autoverificable}: aplica estímulos, compara las salidas con los
+  valores esperados, cuenta los errores e imprime
+  \texttt{RESULTADO: PASS} o \texttt{FAIL}. Así, comprobar un módulo no
+  depende de revisar formas de onda a mano. Ningún módulo se integró
+  sin haber pasado su prueba.
+  \item \textbf{Integración.} El testbench \texttt{tb\_habitpet\_top}
+  simula siete días completos en el modo de simulación
+  (\texttt{MODO} = 2). En él, un ``usuario automático'' por hábito
+  confirma o ignora los recordatorios según un patrón definido, y un
+  receptor UART valida cada trama recibida. Además,
+  \texttt{tb\_HabitPet} verifica a nivel de tarjeta que los displays,
+  LEDs y la línea UART reciban las señales correctas.
+  \item \textbf{Física.} Finalmente, el sistema se probó en la
+  DE10-Lite en modo demostración, siguiendo el procedimiento descrito
+  en la Sección~\ref{sec:resultados}.
+\end{enumerate}
+
+% ===========================================================================
+\section{Casos de estudio}\label{sec:casos}
+Para comprobar que HabitPet se comporta como se diseñó, se definieron
+cuatro casos de estudio que, en conjunto, recorren las transiciones
+principales de las dos máquinas de estados. Cada caso se evaluó de dos
+formas complementarias:
+
+\begin{itemize}
+  \item \textbf{En simulación}, con el testbench
+  \texttt{tb\_habitpet\_top} en \texttt{MODO}~=~2, donde el sistema
+  recorre días completos en milisegundos. Aquí se verifican los valores
+  exactos: número de recordatorios, porcentaje, racha y estados.
+  \item \textbf{En la tarjeta}, en modo demostración. Como no es
+  práctico esperar un día completo, las pruebas alternaron el reloj en
+  velocidad normal, durante la cual se generan recordatorios, con el
+  avance rápido, durante el cual los hábitos permanecen congelados por
+  diseño. Por ello, el número de recordatorios cambió entre pruebas;
+  sin embargo, como el porcentaje se calcula con los recordatorios que
+  realmente se generaron, el comportamiento de la mascota pudo
+  comprobarse de forma cualitativa.
+\end{itemize}
+
+En simulación se usó como hora de despertar las 7:00 y 8~horas de
+sueño (hora de dormir: 23:00). Con este horario y los periodos de la
+Tabla~\ref{tab:modos}, un día completo genera 94~recordatorios: 31 de
+hidratación, 15 de pausa activa, 47 de descanso visual y 1 de sueño.
+
+\subsubsection*{CE1: día con cumplimiento total.} El usuario confirma todos los
+recordatorios. Se espera $p = 100$\,\%, una racha de 1 y que el ánimo
+suba un nivel, de \texttt{NORMAL} a \texttt{HAPPY}.
+
+\subsubsection*{CE2: día sin cumplimiento.} El usuario no confirma ningún
+recordatorio. Se espera $p = 0$\,\%, que la racha se reinicie a 0 y que
+el ánimo baje un nivel.
+
+\subsubsection*{CE3: cumplimiento parcial.} En simulación, el usuario solo
+confirma los recordatorios de hidratación y sueño, por lo que $H = 32$
+y $F = 62$. Según la Ecuación~\eqref{eq:pct},
+$p = \lfloor 3200/94 \rfloor = 34$\,\%. Como este valor está entre los
+dos umbrales, el ánimo no debe cambiar.
+
+\subsubsection*{CE4: crecimiento sin regresión.} Tres días exitosos seguidos
+deben llevar a Loti de \texttt{EGG} a \texttt{BABY}. Un día no exitoso
+posterior debe reiniciar la racha a 0, pero sin regresar a
+\texttt{EGG}.
+
+% ===========================================================================
+\section{Resultados}\label{sec:resultados}
+% ===========================================================================
+
+\subsection{Simulación}
+Los 12 módulos del diseño se verificaron con testbenches
+autoverificables en Active-HDL. La Tabla~\ref{tab:sim} resume qué
+comprueba cada uno: los 12 terminaron con \texttt{PASS}. Los tiempos de
+simulación corresponden a los reportados por Active-HDL. Además de las
+funciones normales, estas pruebas cubren los casos límite del diseño,
+como los umbrales de 74\,\% y 75\,\%, la saturación de los contadores,
+los rebotes de los pulsadores y la prioridad del botón sobre el
+vencimiento de un recordatorio.
+
+\begin{table}[H]
+\centering
+\caption{Resultados de simulación en Active-HDL.}
+\label{tab:sim}
+\small
+\begin{tabularx}{\textwidth}{@{}lXrc@{}}
+\toprule
+\textbf{Testbench} & \textbf{Qué verifica} & \textbf{Tiempo sim.} & \textbf{Resultado} \\ \midrule
+\texttt{tb\_clk\_tick} & Pulso cada 5 ciclos exactos, ninguno con \texttt{en}~=~0, ancho de 1 ciclo & 4.5~\textmu s & PASS \\
+\texttt{tb\_debounce} & Glitch: 0 pulsos; rebotes: 1; liberación: 0; segunda pulsación: 2 & 4.1~\textmu s & PASS \\
+\texttt{tb\_rtc} & 1\,440 \texttt{tick\_min} por día, ajuste de hora, paso por medianoche & 1.76~ms & PASS \\
+\texttt{tb\_sleep\_scheduler} & 8 horarios: hora de dormir, minutos despierto y pulsos & $\approx$\,0.95~ms & PASS \\
+\texttt{tb\_habit\_sched} & 18 verificaciones: recordatorio, confirmación, vencimiento y prioridad del botón & 3.6~\textmu s & PASS \\
+\texttt{tb\_habit\_tracker} & 9 días con porcentajes 75, 25, 0, 66, 100, 100, 74, 75 y 100, y sus rachas & 27.8~\textmu s & PASS \\
+\texttt{tb\_mood\_fsm} & 13 evaluaciones y 8 cambios de ánimo & 1.06~\textmu s & PASS \\
+\texttt{tb\_growth\_fsm} & \texttt{EGG}$\rightarrow$\texttt{BABY}$\rightarrow$\texttt{YOUNG}$\rightarrow$\texttt{ADULT}, sin regresión, 6 evoluciones & 2.26~\textmu s & PASS \\
+\texttt{tb\_uart\_tx} & 6 bytes recibidos por un receptor modelo; 434 ciclos por bit & $\approx$\,0.15~ms & PASS \\
+\texttt{tb\_habitpet\_uart} & 2 tramas de 26 bytes, captura coherente, pulsos extra ignorados & 87.7~\textmu s & PASS \\
+\texttt{tb\_habitpet\_top} & 7 días completos con usuario automático y validación UART & 12.10~ms & PASS \\
+\texttt{tb\_HabitPet} & Displays, LEDs, latido y UART a nivel de tarjeta & 263~\textmu s & PASS \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection*{Simulación de integración de siete días}
+La prueba más completa es \texttt{tb\_habitpet\_top}, que simula siete
+días de uso del sistema completo en \texttt{MODO}~=~2. En ella, un
+usuario automático confirma cada día un conjunto distinto de hábitos,
+elegido para reproducir los casos de estudio de la
+Sección~\ref{sec:casos}. La Tabla~\ref{tab:siete} muestra el resultado
+de cada día.
+
+\begin{table}[H]
+\centering
+\caption{Simulación de integración de siete días (\texttt{tb\_habitpet\_top}).}
+\label{tab:siete}
+\small
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+\textbf{Día} & \textbf{Hábitos confirmados} & $\boldsymbol{H}$ & $\boldsymbol{F}$ & $\boldsymbol{p}$ \textbf{(\%)} & \textbf{Racha} & \textbf{Ánimo} & \textbf{Etapa} \\ \midrule
+1 & Todos         & 94 & 0  & 100 & 1 & \texttt{HAPPY}  & \texttt{EGG} \\
+2 & Ninguno       & 0  & 94 & 0   & 0 & \texttt{NORMAL} & \texttt{EGG} \\
+3 & Agua y dormir & 32 & 62 & 34  & 0 & \texttt{NORMAL} & \texttt{EGG} \\
+4 & Todos         & 94 & 0  & 100 & 1 & \texttt{HAPPY}  & \texttt{EGG} \\
+5 & Todos         & 94 & 0  & 100 & 2 & \texttt{HAPPY}  & \texttt{EGG} \\
+6 & Todos         & 94 & 0  & 100 & 3 & \texttt{HAPPY}  & \textbf{\texttt{BABY}} \\
+7 & Ninguno       & 0  & 94 & 0   & 0 & \texttt{NORMAL} & \textbf{\texttt{BABY}} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Los resultados coinciden con lo esperado en los cuatro casos de
+estudio:
+
+\begin{itemize}
+  \item \textbf{CE1 (días 1 y 4).} Con el 100\,\% de cumplimiento, el
+  ánimo sube de \texttt{NORMAL} a \texttt{HAPPY}.
+  \item \textbf{CE2 (días 2 y 7).} Con el 0\,\% de cumplimiento, el
+  ánimo baja un nivel y la racha se reinicia.
+  \item \textbf{CE3 (día 3).} Con un cumplimiento del 34\,\%, que está
+  entre los dos umbrales, el ánimo no cambia.
+  \item \textbf{CE4 (días 6 y 7).} Al tercer día exitoso consecutivo,
+  Loti pasa de \texttt{EGG} a \texttt{BABY}, y permanece en
+  \texttt{BABY} cuando la racha se rompe al día siguiente.
+\end{itemize}
+
+Durante los siete días, el receptor UART del testbench validó
+120~tramas sin errores, y el LED de latido, que parpadea para indicar
+que el sistema está en funcionamiento, conmutó 12\,098 veces.
+
+\subsubsection*{Formas de onda}
+Para ilustrar estos resultados, a continuación se presentan las formas
+de onda de dos testbenches representativos. La Figura~\ref{fig:simtop}
+corresponde a la simulación de integración de siete días, que muestra
+el funcionamiento del sistema completo. La Figura~\ref{fig:simtrk}
+corresponde a \texttt{habit\_tracker}, el módulo que calcula el
+porcentaje diario y la racha, e incluye los casos límite de 74\,\% y
+75\,\% y la saturación de los contadores.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{imagenes/sim_top_ondas.png}
+\caption{Simulación de siete días en Active-HDL. Se observan los
+hábitos confirmados, las noches (\texttt{despierto}~=~0), los pulsos de
+evaluación diaria, la actividad UART y los cambios de \texttt{animo} y
+\texttt{etapa}. La consola muestra el resultado de cada día y
+\texttt{PASS}.}
+\label{fig:simtop}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{imagenes/sim_tracker.png}
+\caption{Verificación de \texttt{habit\_tracker}: los nueve días de
+prueba, incluidos los límites de 74\,\% y 75\,\% y la saturación en
+255, terminan con \texttt{PASS}.}
+\label{fig:simtrk}
+\end{figure}
+
+\subsection{Implementación en Quartus}
+El diseño se sintetizó e implementó con Quartus Prime para la FPGA
+MAX~10 10M50DAF484C7G de la DE10-Lite. La compilación final terminó sin
+avisos críticos (Figura~\ref{fig:quartus}), y la Tabla~\ref{tab:recursos}
+resume los recursos utilizados. HabitPet ocupa solo el 3\,\% de los
+elementos lógicos disponibles, lo que deja un amplio margen para
+agregar funciones en el futuro.
+
+\begin{table}[H]
+\centering
+\caption{Recursos utilizados en la MAX~10 10M50DAF484C7G.}
+\label{tab:recursos}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Recurso} & \textbf{Usado} & \textbf{Porcentaje} \\ \midrule
+Elementos lógicos & 1\,343 / 49\,760 & 3\,\% \\
+Registros & 807 & --- \\
+Pines & 76 / 360 & 21\,\% \\
+ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{imagenes/quartus_compilacion.png}
+\caption{Resumen de la compilación final en Quartus Prime.}
+\label{fig:quartus}
+\end{figure}
+
+Los avisos no críticos que quedaron no afectan el funcionamiento del
+sistema. La mayoría son informativos, como el recorte de parámetros de
+32~bits a registros de 8~bits, cuyos valores sí caben, o los puntos
+decimales de los displays, que se dejaron apagados a propósito.
+
+Durante la implementación se resolvieron dos problemas. En la primera
+compilación, los pines no estaban asignados, por lo que Quartus los
+colocó en posiciones arbitrarias con un estándar de 2.5~V; esto se
+corrigió con el script de asignación de pines. Además, mientras no
+existía el archivo de restricciones de tiempo, el analizador suponía un
+reloj de 1~GHz y reportaba violaciones; al agregar \texttt{HabitPet.sdc}
+con el reloj real de 50~MHz, el diseño cumplió los tiempos.
+
+\subsection{Pruebas físicas}
+Una vez programado en la DE10-Lite, el sistema se probó en modo
+demostración siguiendo el procedimiento de la Tabla~\ref{tab:fisica}.
+Como se explicó en la Sección~\ref{sec:casos}, las pruebas alternaron
+el reloj en velocidad normal, para generar recordatorios, con el avance
+rápido, para llegar a la noche y cerrar el día. En cada paso se
+compararon los LEDs, los displays y la pantalla con el resultado
+esperado.
+
+\begin{table}[H]
+\centering
+\caption{Prueba física en la DE10-Lite (modo demostración).}
+\label{tab:fisica}
+\small
+\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X c@{}}
+\toprule
+\textbf{Paso} & \textbf{Acción} & \textbf{Resultado esperado} & \textbf{Observado} \\ \midrule
+1 & Subir \texttt{SW0}, \texttt{SW1}, \texttt{SW2}, \texttt{SW4} y \texttt{SW5}; pulsar \texttt{KEY0} & Hora 07:00:00; \texttt{LEDR9} parpadea; \texttt{LEDR8} encendido; ánimo \texttt{NORMAL} & Correcto \\
+2 & Esperar a las 07:00:20 y presionar Pantalla & \texttt{LEDR2} se enciende y se apaga al presionar & Correcto \\
+3 & Esperar a las 07:00:30 y presionar Agua & \texttt{LEDR0} se enciende y se apaga al presionar & Correcto \\
+4 & No atender el siguiente recordatorio de pantalla & \texttt{LEDR2} parpadea y se apaga solo (no cumplido) & Correcto \\
+5 & Recordatorios simultáneos a las 07:01:00 & \texttt{LEDR0}, \texttt{LEDR1} y \texttt{LEDR2} se atienden de forma independiente & Correcto \\
+6 & Avance rápido hasta las 23:00 y presionar Dormir & \texttt{LEDR8} se apaga; \texttt{LEDR3} se enciende y se apaga al presionar & Correcto \\
+7 & Avance rápido hasta pasar las 07:00 & Se evalúa el día: $p \geq 75$\,\%, racha 1, ánimo \texttt{HAPPY} & Correcto \\
+8 & Repetir los pasos 6 y 7 dos veces & Al tercer día exitoso, \texttt{LEDR6} se enciende y el display muestra ``b'' (\texttt{BABY}) & Correcto \\
+9 & Días sin confirmar & El ánimo baja un nivel por día; la etapa no retrocede & Correcto \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+El funcionamiento del prototipo en la tarjeta puede consultarse en un
+video de demostración\footnote{Video de demostración de HabitPet:
+\url{https://youtu.be/XXXXXXXXXXX}}, en el que se muestran la aparición y
+confirmación de recordatorios, el avance rápido hasta la noche, el
+cierre del día y la actualización de Loti en la pantalla.
+
+Una prueba adicional reveló un comportamiento relevante: al cambiar la
+posición de los interruptores, el horario de sueño pasó de 7:00--23:00
+a 0:00--19:00. Esto no es un error, sino una consecuencia del diseño:
+el horario se recalcula continuamente con la Ecuación~\eqref{eq:dormir}
+a partir de los interruptores. Con todos ellos en 0, la hora de
+despertar es $h_{\text{desp}} = 0$ y la duración del sueño es $d = 5$,
+por lo que $h_{\text{dormir}} = 19$. Este comportamiento también
+muestra que la configuración no se guarda en memoria, una limitación
+que se discute en la Sección~\ref{sec:limitaciones}.
+
+\subsection{Enlace UART y pantalla}
+El ESP32 recibe la trama de la FPGA por el pin GPIO35 y dibuja a Loti
+en una pantalla TFT con un controlador compatible con ILI9341. La
+Figura~\ref{fig:loti} muestra la representación de Loti en distintos
+estados.
+
+Durante la integración se encontraron y resolvieron tres problemas:
+
+\begin{itemize}
+  \item \textbf{Compatibilidad de la librería.} La librería
+  MCUFRIEND\_kbv \cite{mcufriend} no compilaba con las versiones
+  recientes del núcleo del ESP32. Se corrigió incluyendo el archivo
+  \texttt{soc/gpio\_struct.h}.
+  \item \textbf{Conflicto de pines.} El pin GPIO16, previsto
+  originalmente para recibir la UART, lo usa el bus de datos del
+  shield. Por ello, la recepción se movió al GPIO35.
+  \item \textbf{Identificación de la pantalla.} El shield no permite
+  leer el identificador de su controlador: devuelve el valor inválido
+  \texttt{0xD3D3}. Por ello, el programa fija directamente el
+  controlador \texttt{0x9341}.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{imagenes/HabitPet_todas.png}
+\caption{Interfaz de HabitPet en distintos estados, generada con el
+código de dibujo del ESP32 a partir de datos de prueba. De izquierda a
+derecha y de arriba abajo: huevo con grietas por la racha, bebé, joven
+y adulto en ánimo normal; adulto feliz; joven triste con un
+recordatorio urgente (en rojo); joven cansado con el recordatorio de
+sueño activo; y adulto dormido durante la noche.}
+\label{fig:loti}
+\end{figure}
+
+
+
+\section{Análisis comparativo}\label{sec:comparativo}
+% ===========================================================================
+
+\subsection{Análisis cualitativo}
+Frente a las soluciones de la Tabla~\ref{tab:edo}, HabitPet ofrece un
+modelo de cumplimiento más completo: cuatro hábitos con ventanas de
+vencimiento, un porcentaje diario y una racha. Además, su
+retroalimentación tiene dos dimensiones. El ánimo es reversible y
+refleja el desempeño reciente, mientras que el crecimiento es
+permanente y recompensa la constancia. Esta separación es coherente con
+la evidencia de que fallar en una ocasión aislada no impide formar un
+hábito \cite{lally2010habits}: un mal día entristece a Loti, pero no le
+quita lo que ya creció.
+
+Frente a una implementación en microcontrolador, la FPGA aporta tres
+ventajas:
+
+\begin{itemize}
+  \item \textbf{Paralelismo real.} Los cuatro temporizadores de hábito,
+  los cinco filtros antirrebote, el reloj, las dos máquinas de estados y
+  el transmisor UART funcionan al mismo tiempo, sin competir por un
+  procesador.
+  \item \textbf{Determinismo.} Cada evento ocurre en un ciclo de reloj
+  conocido, y la temporización se comprueba con análisis estático, sin
+  depender de la latencia de las interrupciones.
+  \item \textbf{Verificabilidad.} Cada módulo puede probarse de forma
+  aislada y con exactitud de ciclo.
+\end{itemize}
+
+La principal desventaja es el mayor esfuerzo de diseño. Operaciones que
+en software son triviales, como una división, requieren en hardware un
+circuito dedicado.
+
+\subsection{Análisis cuantitativo}
+La Tabla~\ref{tab:cuant} reúne las métricas principales del diseño,
+calculadas a partir de las ecuaciones presentadas
+(Ecs.~\eqref{eq:tick}--\eqref{eq:chk}) y de los resultados obtenidos.
+
+\begin{table}[H]
+\centering
+\caption{Métricas cuantitativas del diseño.}
+\label{tab:cuant}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}X>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+\textbf{Métrica} & \textbf{Cálculo} & \textbf{Valor} \\ \midrule
+Ocupación de la FPGA & $1\,343/49\,760$ & 2.7\,\% \\
+Funciones del sistema en la FPGA & Tabla~\ref{tab:reparto} & 7 de 8 (todo el procesamiento) \\
+Latencia del antirrebote & Ec.~\eqref{eq:db} & 20~ms \\
+Latencia de la evaluación diaria & 18 ciclos $\times$ 20~ns & 360~ns \\
+Error de velocidad UART & $\lvert 115\,207-115\,200\rvert / 115\,200$ & 0.0064\,\% \\
+Duración de una trama & $26\times10/115\,207$ & 2.26~ms \\
+Ocupación del enlace & $10\times 260 / 115\,207$ & 2.26\,\% \\
+Tramas válidas en simulación & Receptor modelo, 7 días & 120 / 120 \\
+Testbenches aprobados & Resultado \texttt{PASS} & 12 / 12 \\
+Recordatorios por día & $31 + 15 + 47 + 1$ & 94 \\
+Aceleración de la simulación & 1~s = 1 ciclo & $5\times10^{7}$ veces \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+A partir de estas métricas se destacan tres resultados:
+
+\textbf{Margen de la UART.} El receptor muestrea cada bit a la mitad de
+su duración. Por ello, el error acumulado hasta el bit de parada, que
+se muestrea 9.5~bits después del flanco de inicio, debe ser menor que
+medio bit. Esto permite una diferencia total de velocidades entre
+transmisor y receptor de hasta $0.5/9.5 \approx 5.3$\,\%. El error del
+transmisor, de 0.0064\,\%, es unas 800 veces menor, así que el enlace
+tiene un margen muy amplio.
+
+\textbf{Divisor secuencial frente a combinacional.} Calcular el
+porcentaje de la Ec.~\eqref{eq:pct} con un divisor combinacional, con
+un dividendo de 15~bits y un divisor de 9~bits, requeriría encadenar
+15~etapas de resta y comparación en un solo ciclo de 20~ns. La ruta
+crítica sería unas 15 veces más larga que la de una sola etapa. El
+divisor secuencial, en cambio, usa una sola etapa y la reutiliza
+durante 15~ciclos. Como la evaluación ocurre solo una vez al día, sus
+360~ns de latencia no tienen ningún efecto práctico, y a cambio el
+diseño usa menos lógica y gana margen de tiempos.
+
+\textbf{Tiempo de verificación.} Simular un día real a 50~MHz
+requeriría $86\,400 \times 5\times10^{7} = 4.32\times10^{12}$ ciclos,
+lo que no es práctico. En el modo de simulación, un día equivale a
+86\,400 ciclos, lo que permitió simular siete días completos en solo
+12.1~ms de tiempo simulado.
+
+\subsection{Limitaciones}\label{sec:limitaciones}
+El prototipo cumple sus objetivos técnicos, pero tiene las siguientes
+limitaciones:
+
+\begin{itemize}
+  \item \textbf{Confirmación declarativa.} El sistema confía en que el
+  usuario presione el pulsador; no mide si realmente bebió agua o se
+  movió.
+  \item \textbf{Sin memoria permanente.} La racha, el ánimo, la etapa y
+  la hora se pierden al apagar la tarjeta. Además, el horario de sueño
+  depende de la posición actual de los interruptores.
+  \item \textbf{Precisión del reloj.} La exactitud de la hora depende
+  del oscilador de 50~MHz de la tarjeta, sin sincronización con una
+  referencia externa.
+  \item \textbf{Configuración limitada.} La hora de despertar solo puede
+  ir de 0 a 15~h, y la duración del sueño de 5 a 12~h.
+  \item \textbf{Pruebas físicas parciales.} En la tarjeta, las pruebas
+  alternaron la velocidad normal con el avance rápido, por lo que no se
+  observó un día real completo. Además, aunque en la tarjeta se
+  comprobaron la llegada a \texttt{BABY} y la disminución del ánimo, no
+  se recorrieron todas las etapas, ya que llegar a \texttt{ADULT}
+  requiere 14 días exitosos consecutivos. La progresión completa se
+  verificó en simulación.
+  \item \textbf{Sin validación con usuarios.} No se realizó un estudio
+  que mida el efecto real sobre los hábitos; los resultados validan el
+  funcionamiento técnico, no el impacto en el bienestar.
+\end{itemize}
+
+% ===========================================================================
+\section{Conclusiones y trabajo futuro}\label{sec:conclusiones}
+% ===========================================================================
+Se diseñó, verificó e implementó HabitPet, una mascota virtual cuyo
+ánimo y crecimiento dependen del cumplimiento de cuatro hábitos
+saludables, con toda la lógica ejecutada en una FPGA Intel MAX~10.
+Respecto a los objetivos planteados:
+
+\begin{enumerate}
+  \item \textbf{Reloj y horario.} El reloj de tiempo real y el
+  planificador de sueño funcionan para cualquier configuración, incluso
+  cuando el periodo de vigilia cruza la medianoche, lo que se comprobó
+  con 8 horarios distintos.
+  \item \textbf{Recordatorios.} Cada uno de los cuatro hábitos tiene su
+  propio recordatorio, confirmación, LED y ventana de vencimiento. Se
+  verificaron 18 escenarios, incluida la prioridad de la confirmación y
+  la ausencia de penalización durante el sueño.
+  \item \textbf{Evaluación diaria.} El porcentaje se calcula sin
+  operadores combinacionales costosos, mediante un divisor secuencial
+  que es exacto en los límites críticos (74\,\% y 75\,\%), evita la
+  división entre cero y satura los contadores en 255.
+  \item \textbf{Máquinas de estados.} Ambas cumplen las reglas
+  especificadas: en siete días simulados, el ánimo respondió como se
+  esperaba a cumplimientos de 100, 0 y 34\,\%, y Loti pasó a
+  \texttt{BABY} al tercer día exitoso sin retroceder después.
+  \item \textbf{Comunicación.} El enlace UART transmite 10 tramas por
+  segundo con un error de velocidad de 0.0064\,\% y una suma de
+  verificación. En simulación, las 120 tramas fueron válidas, y el
+  ESP32 representa a Loti sin intervenir en la lógica.
+  \item \textbf{Verificación e implementación.} Los 12 módulos pasaron
+  su verificación automática, y el sistema funcionó en la tarjeta
+  usando solo el 3\,\% de los elementos lógicos.
+\end{enumerate}
+
+Como logro principal, el proyecto demuestra que una FPGA accesible puede
+ejecutar de forma paralela, determinista y verificable toda la lógica
+de una aplicación de bienestar, dejando al microcontrolador solo la
+representación gráfica. Las limitaciones más importantes son la
+confirmación declarativa, la falta de memoria permanente y la ausencia
+de un estudio con usuarios, que orientan el trabajo futuro:
+
+\begin{itemize}
+  \item \textbf{Confirmación automática.} Usar una celda de carga bajo
+  el vaso para el agua, un acelerómetro para la pausa activa y un
+  sensor de luz o de presencia para el descanso visual.
+  \item \textbf{Memoria permanente.} Guardar la racha, el ánimo y la
+  etapa en la memoria flash de usuario (UFM) de la MAX~10, y agregar un
+  RTC con batería para conservar la hora.
+  \item \textbf{Configuración y conectividad.} Ajustar la hora y el
+  horario desde el ESP32 por Wi-Fi, y guardar un historial del
+  cumplimiento.
+  \item \textbf{Hábitos adaptativos.} Ajustar los periodos de los
+  recordatorios según el desempeño del usuario.
+  \item \textbf{Circuito integrado.} Llevar el núcleo lógico al flujo
+  OpenLane con la tecnología SKY130.
+  \item \textbf{Estudio con usuarios.} Evaluar varias semanas de uso
+  frente a un grupo de control con recordatorios simples, para medir el
+  efecto real sobre los hábitos.
+\end{itemize}
+
+% ===========================================================================
+\section{Repositorio y reproducibilidad}\label{sec:repo}
+% ===========================================================================
+Todo el material necesario para revisar y reproducir el proyecto se
+encuentra en el repositorio: \repo. Está organizado de la siguiente
+manera:
+
+\begin{itemize}
+  \item \texttt{rtl/}: los 12 módulos en Verilog.
+  \item \texttt{tb/}: los 12 testbenches autoverificables.
+  \item \texttt{sim/}: las sesiones de simulación de Active-HDL, con
+  sus formas de onda.
+  \item \texttt{quartus/}: el proyecto de Quartus, la asignación de
+  pines (\texttt{.qsf} y \texttt{.tcl}) y las restricciones de tiempo
+  (\texttt{.sdc}).
+  \item \texttt{esp32/}: el programa de la pantalla y sus instrucciones
+  de instalación.
+  \item \texttt{docs/}: la documentación técnica, este reporte y las
+  evidencias (capturas de simulación, reportes de Quartus y
+  fotografías).
+\end{itemize}
+
+Para reproducir el proyecto se siguen cuatro pasos:
+
+\begin{enumerate}
+  \item \textbf{Simulación.} En Active-HDL, agregar al diseño los
+  módulos de \texttt{rtl/} y el testbench correspondiente de
+  \texttt{tb/}, compilarlos y ejecutar la simulación. Las señales de
+  interés se observan en el visor de formas de onda, y la consola debe
+  mostrar \texttt{RESULTADO: PASS}.
+  \item \textbf{Síntesis.} Abrir \texttt{quartus/HabitPet.qpf}, elegir
+  el valor de \texttt{MODO} en \texttt{HabitPet.v} y compilar.
+  \item \textbf{Programación.} Programar la DE10-Lite con el archivo
+  \texttt{.sof} generado.
+  \item \textbf{Pantalla.} Cargar el programa en el ESP32 y conectar
+  Arduino IO1 de la DE10-Lite al GPIO35 del ESP32, con las tierras
+  unidas.
+\end{enumerate}
+
+\IfFileExists{IEEEtran.bst}{\bibliographystyle{IEEEtran}}{\bibliographystyle{ieeetr}}
+\bibliography{bibliografia}
+
+\end{document}

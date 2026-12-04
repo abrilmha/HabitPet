@@ -1,0 +1,846 @@
+alog -O2 -sve -msg 5 -sv2k23 -work work $dsn/src/mood_fsm.v $dsn/src/tb_mood_fsm.v $dsn/src/habit_sched.v $dsn/src/tb_habit_sched.v $dsn/src/rtc.v $dsn/src/tb_rtc.v $dsn/src/habitpet_uart.v $dsn/src/tb_habitpet_uart.v $dsn/src/growth_fsm.v $dsn/src/tb_growth_fsm.v $dsn/src/habitpet_top.v $dsn/src/tb_habitpet_top.v $dsn/src/HabitPet.v $dsn/src/tb_HabitPet.v $dsn/src/clk_tick.v $dsn/src/tb_clk_tick.v $dsn/src/habit_tracker.v $dsn/src/tb_habit_tracker.v $dsn/src/debounce.v $dsn/src/tb_debounce.v $dsn/src/uart_tx.v $dsn/src/tb_uart_tx.v $dsn/src/sleep_scheduler.v $dsn/src/tb_sleep_scheduler.v
+# Unit top modules: tb_mood_fsm tb_habit_sched tb_rtc tb_habitpet_uart tb_growth_fsm tb_habitpet_top tb_HabitPet tb_clk_tick tb_habit_tracker tb_debounce tb_uart_tx tb_sleep_scheduler.
+# Compile success 0 Errors 0 Warnings  Analysis time: 0[s].
+# done
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+asim -O5 +access +r +m+tb_mood_fsm tb_mood_fsm
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# VSIM: Stack memory: 32MB
+# VSIM: Retval memory: 32MB
+# 
+# KERNEL: Main thread initiated.
+# KERNEL: Kernel process initialization phase.
+# ELAB2: Elaboration final pass...
+# ELAB2: Create instances ...
+# KERNEL: Time resolution set to 1ps.
+# ELAB2: Create instances complete.
+# SLP: Started
+# SLP: Elaboration phase ...
+# SLP: Elaboration phase ... done : 0.0 [s]
+# SLP: Generation phase ...
+# SLP: Generation phase ... done : 0.5 [s]
+# SLP: Finished : 0.5 [s]
+# SLP: 0 primitives and 5 (100.00%) other processes in SLP
+# SLP: 17 (100.00%) signals in SLP and 0 interface signals
+# ELAB2: Elaboration final pass complete - time: 0.5 [s].
+# KERNEL: SLP loading done - time: 0.0 [s].
+# KERNEL: Warning: You are using the Active-HDL Student Edition. The performance of simulation is running at a reduced rate.
+# KERNEL: Warning: Contact Aldec for available upgrade options - sales@aldec.com.
+# KERNEL: SLP simulation initialization done - time: 0.0 [s].
+# KERNEL: Kernel process initialization done.
+# Allocation: Simulator allocated 517 kB (elbread=427 elab2=20 kernel=70 sdf=0)
+# KERNEL: ASDB file was created in location C:\My_Designs\HabitPet\HabitPet\src\wave.asdb
+#  10:27 a. m., miércoles, 25 de noviembre de 2026
+#  Simulation has been initialized
+# add wave -noreg {/tb_mood_fsm/clk}
+# add wave -noreg {/tb_mood_fsm/rst}
+# add wave -noreg {/tb_mood_fsm/ev}
+# add wave -noreg {/tb_mood_fsm/pct}
+# add wave -noreg {/tb_mood_fsm/animo}
+# add wave -noreg {/tb_mood_fsm/cambio}
+# add wave -noreg {/tb_mood_fsm/errores}
+# add wave -noreg {/tb_mood_fsm/n_cambios}
+# add wave -noreg {/tb_mood_fsm/evalua.p}
+# add wave -noreg {/tb_mood_fsm/evalua.esp}
+# VSIM: 10 object(s) traced.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/wave.asdb'.
+run
+# KERNEL: === tb_mood_fsm: inicio ===
+# KERNEL: OK   : pct= 80 -> animo=3
+# KERNEL: OK   : pct=100 -> animo=3
+# KERNEL: OK   : pct= 50 -> animo=3
+# KERNEL: OK   : pct= 25 -> animo=2
+# KERNEL: OK   : pct= 10 -> animo=1
+# KERNEL: OK   : pct=  0 -> animo=0
+# KERNEL: OK   : pct=  0 -> animo=0
+# KERNEL: OK   : pct= 75 -> animo=1
+# KERNEL: OK   : pct= 74 -> animo=1
+# KERNEL: OK   : pct= 26 -> animo=1
+# KERNEL: OK   : pct= 76 -> animo=2
+# KERNEL: OK   : pct= 24 -> animo=1
+# KERNEL: OK   : pct=100 -> animo=2
+# KERNEL: OK   : 8 pulsos de cambio
+# KERNEL: RESULTADO tb_mood_fsm: PASS
+# RUNTIME: Info: RUNTIME_0068 tb_mood_fsm.v (86): $finish called.
+# KERNEL: Time: 1060 ns,  Iteration: 1,  Instance: /tb_mood_fsm,  Process: @INITIAL#52_2@.
+# KERNEL: stopped at time: 1060 ns
+# VSIM: Simulation has finished. There are no more test vectors to simulate.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb'.
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_mood.asdb ... Done
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_mood.awc ... Done
+endsim
+# VSIM: Simulation has finished.
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+asim -O5 +access +r +m+tb_rtc tb_rtc
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# VSIM: Stack memory: 32MB
+# VSIM: Retval memory: 32MB
+# 
+# KERNEL: Main thread initiated.
+# KERNEL: Kernel process initialization phase.
+# ELAB2: Elaboration final pass...
+# ELAB2: Create instances ...
+# KERNEL: Time resolution set to 1ps.
+# ELAB2: Create instances complete.
+# SLP: Started
+# SLP: Elaboration phase ...
+# SLP: Elaboration phase ... done : 0.0 [s]
+# SLP: Generation phase ...
+# SLP: Generation phase ... done : 0.5 [s]
+# SLP: Finished : 0.5 [s]
+# SLP: 0 primitives and 5 (100.00%) other processes in SLP
+# SLP: 30 (100.00%) signals in SLP and 0 interface signals
+# ELAB2: Elaboration final pass complete - time: 0.5 [s].
+# KERNEL: SLP loading done - time: 0.1 [s].
+# KERNEL: Warning: You are using the Active-HDL Student Edition. The performance of simulation is running at a reduced rate.
+# KERNEL: Warning: Contact Aldec for available upgrade options - sales@aldec.com.
+# KERNEL: SLP simulation initialization done - time: 0.0 [s].
+# KERNEL: Kernel process initialization done.
+# Allocation: Simulator allocated 525 kB (elbread=427 elab2=28 kernel=70 sdf=0)
+# KERNEL: ASDB file was created in location C:\My_Designs\HabitPet\HabitPet\src\wave.asdb
+#  10:28 a. m., miércoles, 25 de noviembre de 2026
+#  Simulation has been initialized
+endsim
+# VSIM: Simulation has finished.
+# add wave -noreg {/tb_rtc/clk}
+# WAVEFORM: Warning: Object matching "/tb_rtc/clk" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/rst}
+# WAVEFORM: Warning: Object matching "/tb_rtc/rst" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/tick}
+# WAVEFORM: Warning: Object matching "/tb_rtc/tick" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/adj}
+# WAVEFORM: Warning: Object matching "/tb_rtc/adj" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/ih}
+# WAVEFORM: Warning: Object matching "/tb_rtc/ih" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/im}
+# WAVEFORM: Warning: Object matching "/tb_rtc/im" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/hora}
+# WAVEFORM: Warning: Object matching "/tb_rtc/hora" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/minuto}
+# WAVEFORM: Warning: Object matching "/tb_rtc/minuto" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/segundo}
+# WAVEFORM: Warning: Object matching "/tb_rtc/segundo" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/ts}
+# WAVEFORM: Warning: Object matching "/tb_rtc/ts" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/tm}
+# WAVEFORM: Warning: Object matching "/tb_rtc/tm" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/errores}
+# WAVEFORM: Warning: Object matching "/tb_rtc/errores" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/ref_s}
+# WAVEFORM: Warning: Object matching "/tb_rtc/ref_s" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/n_min}
+# WAVEFORM: Warning: Object matching "/tb_rtc/n_min" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/chequeo}
+# WAVEFORM: Warning: Object matching "/tb_rtc/chequeo" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/i}
+# WAVEFORM: Warning: Object matching "/tb_rtc/i" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/verifica_hora.h}
+# WAVEFORM: Warning: Object matching "/tb_rtc/verifica_hora.h" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/verifica_hora.m}
+# WAVEFORM: Warning: Object matching "/tb_rtc/verifica_hora.m" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# add wave -noreg {/tb_rtc/verifica_hora.s}
+# WAVEFORM: Warning: Object matching "/tb_rtc/verifica_hora.s" not found in "C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb".
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb'.
+# Waveform file 'C:/My_Designs/HabitPet/HabitPet/src/sim_mood.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_mood.asdb'.
+# Library Manager: Local library "work" detached.
+# Error: Accelerated Waveform: Simulation database is not connected. Initialize simulation or load simulation database by opening waveform file (AWC, ASDB).
+asim -O5 +access +r +m+tb_rtc tb_rtc
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# VSIM: Stack memory: 32MB
+# VSIM: Retval memory: 32MB
+# 
+# KERNEL: Main thread initiated.
+# KERNEL: Kernel process initialization phase.
+# ELAB2: Elaboration final pass...
+# ELAB2: Create instances ...
+# KERNEL: Time resolution set to 1ps.
+# ELAB2: Create instances complete.
+# SLP: Started
+# SLP: Finished. Using existing simulator library
+# SLP: 0 primitives and 5 (100.00%) other processes in SLP
+# SLP: 30 (100.00%) signals in SLP and 0 interface signals
+# ELAB2: Elaboration final pass complete - time: 0.0 [s].
+# KERNEL: SLP loading done - time: 0.0 [s].
+# KERNEL: Warning: You are using the Active-HDL Student Edition. The performance of simulation is running at a reduced rate.
+# KERNEL: Warning: Contact Aldec for available upgrade options - sales@aldec.com.
+# KERNEL: SLP simulation initialization done - time: 0.0 [s].
+# KERNEL: Kernel process initialization done.
+# Allocation: Simulator allocated 525 kB (elbread=427 elab2=28 kernel=70 sdf=0)
+# KERNEL: ASDB file was created in location C:\My_Designs\HabitPet\HabitPet\src\wave.asdb
+#  10:31 a. m., miércoles, 25 de noviembre de 2026
+#  Simulation has been initialized
+# add wave -noreg {/tb_rtc/clk}
+# add wave -noreg {/tb_rtc/rst}
+# add wave -noreg {/tb_rtc/tick}
+# add wave -noreg {/tb_rtc/adj}
+# add wave -noreg {/tb_rtc/ih}
+# add wave -noreg {/tb_rtc/im}
+# add wave -noreg {/tb_rtc/hora}
+# add wave -noreg {/tb_rtc/minuto}
+# add wave -noreg {/tb_rtc/segundo}
+# add wave -noreg {/tb_rtc/ts}
+# add wave -noreg {/tb_rtc/tm}
+# add wave -noreg {/tb_rtc/errores}
+# add wave -noreg {/tb_rtc/ref_s}
+# add wave -noreg {/tb_rtc/n_min}
+# add wave -noreg {/tb_rtc/chequeo}
+# add wave -noreg {/tb_rtc/i}
+# add wave -noreg {/tb_rtc/verifica_hora.h}
+# add wave -noreg {/tb_rtc/verifica_hora.m}
+# add wave -noreg {/tb_rtc/verifica_hora.s}
+# VSIM: 19 object(s) traced.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/wave.asdb'.
+run
+# KERNEL: === tb_rtc: inicio ===
+# KERNEL: OK: 07:00:00
+# KERNEL: OK: 1440 pulsos tick_min en un dia
+# KERNEL: OK: 07:00:00
+# KERNEL: OK: 07:03:20
+# KERNEL: OK: 03:03:00
+# KERNEL: OK: 03:03:00
+# KERNEL: OK: 03:13:00
+# KERNEL: OK: 03:13:00
+# KERNEL: OK: 23:53:00
+# KERNEL: OK: 00:00:00
+# KERNEL: OK: 00:10:00
+# KERNEL: RESULTADO tb_rtc: PASS
+# RUNTIME: Info: RUNTIME_0068 tb_rtc.v (149): $finish called.
+# KERNEL: Time: 1762820 ns,  Iteration: 1,  Instance: /tb_rtc,  Process: @INITIAL#87_3@.
+# KERNEL: stopped at time: 1762820 ns
+# VSIM: Simulation has finished. There are no more test vectors to simulate.
+# Waveform file 'C:/My_Designs/HabitPet/HabitPet/src/sim_rtc.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_rtc.asdb'.
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_rtc.asdb ... Done
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_rtc.awc ... Done
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+asim -O5 +access +r +m+tb_HabitPet tb_HabitPet
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# VSIM: Stack memory: 32MB
+# VSIM: Retval memory: 32MB
+# 
+# KERNEL: Main thread initiated.
+# KERNEL: Kernel process initialization phase.
+# ELAB2: Elaboration final pass...
+# ELAB2: Create instances ...
+# KERNEL: Time resolution set to 1ps.
+# ELAB2: Create instances complete.
+# SLP: Started
+# SLP: Elaboration phase ...
+# SLP: Elaboration phase ... done : 0.1 [s]
+# SLP: Generation phase ...
+# SLP: Generation phase ... done : 0.5 [s]
+# SLP: Finished : 0.6 [s]
+# SLP: 0 primitives and 79 (100.00%) other processes in SLP
+# SLP: 387 (100.00%) signals in SLP and 0 interface signals
+# ELAB2: Elaboration final pass complete - time: 0.7 [s].
+# KERNEL: SLP loading done - time: 0.1 [s].
+# KERNEL: Warning: You are using the Active-HDL Student Edition. The performance of simulation is running at a reduced rate.
+# KERNEL: Warning: Contact Aldec for available upgrade options - sales@aldec.com.
+# KERNEL: SLP simulation initialization done - time: 0.0 [s].
+# KERNEL: Kernel process initialization done.
+# Allocation: Simulator allocated 617 kB (elbread=427 elab2=116 kernel=73 sdf=0)
+# KERNEL: ASDB file was created in location C:\My_Designs\HabitPet\HabitPet\src\wave.asdb
+#  10:31 a. m., miércoles, 25 de noviembre de 2026
+#  Simulation has been initialized
+# add wave -noreg {/tb_HabitPet/clk}
+# add wave -noreg {/tb_HabitPet/KEY}
+# add wave -noreg {/tb_HabitPet/SW}
+# add wave -noreg {/tb_HabitPet/BTN}
+# add wave -noreg {/tb_HabitPet/LEDR}
+# add wave -noreg {/tb_HabitPet/HEX0}
+# add wave -noreg {/tb_HabitPet/HEX1}
+# add wave -noreg {/tb_HabitPet/HEX2}
+# add wave -noreg {/tb_HabitPet/HEX3}
+# add wave -noreg {/tb_HabitPet/HEX4}
+# add wave -noreg {/tb_HabitPet/HEX5}
+# add wave -noreg {/tb_HabitPet/UART_TXD}
+# add wave -noreg {/tb_HabitPet/errores}
+# add wave -noreg {/tb_HabitPet/verifica_hex.e5}
+# add wave -noreg {/tb_HabitPet/verifica_hex.e4}
+# add wave -noreg {/tb_HabitPet/verifica_hex.e3}
+# add wave -noreg {/tb_HabitPet/verifica_hex.e2}
+# add wave -noreg {/tb_HabitPet/verifica_hex.e1}
+# add wave -noreg {/tb_HabitPet/verifica_hex.e0}
+# add wave -noreg {/tb_HabitPet/verifica_hex.txt}
+# add wave -noreg {/tb_HabitPet/n_lat}
+# add wave -noreg {/tb_HabitPet/n_tx}
+# add wave -noreg {/tb_HabitPet/lat_d}
+# add wave -noreg {/tb_HabitPet/tx_d}
+# VSIM: 24 object(s) traced.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/wave.asdb'.
+run
+# KERNEL: === tb_HabitPet: inicio ===
+# KERNEL: OK   (07:00:00 en ajuste)
+# KERNEL: OK   (+1 h -> 08:00:00)
+# KERNEL: OK   (+10 min -> 08:10:00)
+# KERNEL: OK   (vista estadisticas)
+# KERNEL: OK   (LEDs animo/etapa/despierto)
+# KERNEL: OK   (latido: 24 conmutaciones)
+# KERNEL: OK   (UART_TXD activo: 99 bits de inicio)
+# KERNEL: OK   (el reloj avanza fuera del ajuste)
+# KERNEL: RESULTADO tb_HabitPet: PASS
+# RUNTIME: Info: RUNTIME_0068 tb_HabitPet.v (116): $finish called.
+# KERNEL: Time: 263440 ns,  Iteration: 2,  Instance: /tb_HabitPet,  Process: @INITIAL#78_2@.
+# KERNEL: stopped at time: 263440 ns
+# VSIM: Simulation has finished. There are no more test vectors to simulate.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_HabitPet.asdb'.
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_HabitPet.asdb ... Done
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_HabitPet.awc ... Done
+endsim
+# VSIM: Simulation has finished.
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+asim -O5 +access +r +m+tb_clk_tick tb_clk_tick
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# VSIM: Stack memory: 32MB
+# VSIM: Retval memory: 32MB
+# 
+# KERNEL: Main thread initiated.
+# KERNEL: Kernel process initialization phase.
+# ELAB2: Elaboration final pass...
+# ELAB2: Create instances ...
+# KERNEL: Time resolution set to 1ps.
+# ELAB2: Create instances complete.
+# SLP: Started
+# SLP: Elaboration phase ...
+# SLP: Elaboration phase ... done : 0.0 [s]
+# SLP: Generation phase ...
+# SLP: Generation phase ... done : 0.5 [s]
+# SLP: Finished : 0.5 [s]
+# SLP: 0 primitives and 5 (100.00%) other processes in SLP
+# SLP: 22 (100.00%) signals in SLP and 0 interface signals
+# ELAB2: Elaboration final pass complete - time: 0.6 [s].
+# KERNEL: SLP loading done - time: 0.0 [s].
+# KERNEL: Warning: You are using the Active-HDL Student Edition. The performance of simulation is running at a reduced rate.
+# KERNEL: Warning: Contact Aldec for available upgrade options - sales@aldec.com.
+# KERNEL: SLP simulation initialization done - time: 0.0 [s].
+# KERNEL: Kernel process initialization done.
+# Allocation: Simulator allocated 519 kB (elbread=427 elab2=19 kernel=73 sdf=0)
+# KERNEL: ASDB file was created in location C:\My_Designs\HabitPet\HabitPet\src\wave.asdb
+#  10:33 a. m., miércoles, 25 de noviembre de 2026
+#  Simulation has been initialized
+# add wave -noreg {/tb_clk_tick/clk}
+# add wave -noreg {/tb_clk_tick/rst}
+# add wave -noreg {/tb_clk_tick/en}
+# add wave -noreg {/tb_clk_tick/tick5}
+# add wave -noreg {/tb_clk_tick/tick1}
+# add wave -noreg {/tb_clk_tick/errores}
+# add wave -noreg {/tb_clk_tick/ciclo}
+# add wave -noreg {/tb_clk_tick/ultimo}
+# add wave -noreg {/tb_clk_tick/n5}
+# add wave -noreg {/tb_clk_tick/n1}
+# add wave -noreg {/tb_clk_tick/en_d}
+# add wave -noreg {/tb_clk_tick/tick5_d}
+# VSIM: 12 object(s) traced.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/wave.asdb'.
+run
+# KERNEL: === tb_clk_tick: inicio ===
+# KERNEL: Fase 1 OK? ticks DIV=5: 19, ticks DIV=1: 99
+# KERNEL: RESULTADO tb_clk_tick: PASS
+# RUNTIME: Info: RUNTIME_0068 tb_clk_tick.v (116): $finish called.
+# KERNEL: Time: 4500 ns,  Iteration: 1,  Instance: /tb_clk_tick,  Process: @INITIAL#73_2@.
+# KERNEL: stopped at time: 4500 ns
+# VSIM: Simulation has finished. There are no more test vectors to simulate.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_clk_tick.asdb'.
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_clk_tick.asdb ... Done
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_clk_tick.awc ... Done
+endsim
+# VSIM: Simulation has finished.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_rtc.asdb'.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_HabitPet.asdb'.
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+asim -O5 +access +r +m+tb_debounce tb_debounce
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# VSIM: Stack memory: 32MB
+# VSIM: Retval memory: 32MB
+# 
+# KERNEL: Main thread initiated.
+# KERNEL: Kernel process initialization phase.
+# ELAB2: Elaboration final pass...
+# ELAB2: Create instances ...
+# KERNEL: Time resolution set to 1ps.
+# ELAB2: Create instances complete.
+# SLP: Started
+# SLP: Elaboration phase ...
+# SLP: Elaboration phase ... done : 0.0 [s]
+# SLP: Generation phase ...
+# SLP: Generation phase ... done : 0.5 [s]
+# SLP: Finished : 0.5 [s]
+# SLP: 0 primitives and 5 (100.00%) other processes in SLP
+# SLP: 21 (100.00%) signals in SLP and 0 interface signals
+# ELAB2: Elaboration final pass complete - time: 0.5 [s].
+# KERNEL: SLP loading done - time: 0.1 [s].
+# KERNEL: Warning: You are using the Active-HDL Student Edition. The performance of simulation is running at a reduced rate.
+# KERNEL: Warning: Contact Aldec for available upgrade options - sales@aldec.com.
+# KERNEL: SLP simulation initialization done - time: 0.0 [s].
+# KERNEL: Kernel process initialization done.
+# Allocation: Simulator allocated 523 kB (elbread=427 elab2=23 kernel=73 sdf=0)
+# KERNEL: ASDB file was created in location C:\My_Designs\HabitPet\HabitPet\src\wave.asdb
+#  10:35 a. m., miércoles, 25 de noviembre de 2026
+#  Simulation has been initialized
+# add wave -noreg {/tb_debounce/clk}
+# add wave -noreg {/tb_debounce/rst}
+# add wave -noreg {/tb_debounce/btn_n}
+# add wave -noreg {/tb_debounce/nivel}
+# add wave -noreg {/tb_debounce/pulso}
+# add wave -noreg {/tb_debounce/errores}
+# add wave -noreg {/tb_debounce/pulsos}
+# add wave -noreg {/tb_debounce/pulso_d}
+# add wave -noreg {/tb_debounce/pin.v}
+# add wave -noreg {/tb_debounce/pin.n}
+# add wave -noreg {/tb_debounce/esperar_pulsos.esperado}
+# add wave -noreg {/tb_debounce/esperar_pulsos.nombre}
+# VSIM: 12 object(s) traced.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/wave.asdb'.
+run
+# KERNEL: === tb_debounce: inicio ===
+# KERNEL: OK    (glitch corto): pulsos=0
+# KERNEL: OK    (pulsacion con rebotes): pulsos=1
+# KERNEL: OK    (liberacion): pulsos=1
+# KERNEL: OK    (segunda pulsacion): pulsos=2
+# KERNEL: RESULTADO tb_debounce: PASS
+# RUNTIME: Info: RUNTIME_0068 tb_debounce.v (93): $finish called.
+# KERNEL: Time: 4100 ns,  Iteration: 1,  Instance: /tb_debounce,  Process: @INITIAL#66_2@.
+# KERNEL: stopped at time: 4100 ns
+# VSIM: Simulation has finished. There are no more test vectors to simulate.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_debounce.asdb'.
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_debounce.asdb ... Done
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_debounce.awc ... Done
+endsim
+# VSIM: Simulation has finished.
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+asim -O5 +access +r +m+tb_growth_fsm tb_growth_fsm
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# VSIM: Stack memory: 32MB
+# VSIM: Retval memory: 32MB
+# 
+# KERNEL: Main thread initiated.
+# KERNEL: Kernel process initialization phase.
+# ELAB2: Elaboration final pass...
+# ELAB2: Create instances ...
+# KERNEL: Time resolution set to 1ps.
+# ELAB2: Create instances complete.
+# SLP: Started
+# SLP: Elaboration phase ...
+# SLP: Elaboration phase ... done : 0.0 [s]
+# SLP: Generation phase ...
+# SLP: Generation phase ... done : 0.5 [s]
+# SLP: Finished : 0.5 [s]
+# SLP: 0 primitives and 5 (100.00%) other processes in SLP
+# SLP: 18 (100.00%) signals in SLP and 0 interface signals
+# ELAB2: Elaboration final pass complete - time: 0.5 [s].
+# KERNEL: SLP loading done - time: 0.0 [s].
+# KERNEL: Warning: You are using the Active-HDL Student Edition. The performance of simulation is running at a reduced rate.
+# KERNEL: Warning: Contact Aldec for available upgrade options - sales@aldec.com.
+# KERNEL: SLP simulation initialization done - time: 0.0 [s].
+# KERNEL: Kernel process initialization done.
+# Allocation: Simulator allocated 519 kB (elbread=427 elab2=21 kernel=70 sdf=0)
+# KERNEL: ASDB file was created in location C:\My_Designs\HabitPet\HabitPet\src\wave.asdb
+#  10:36 a. m., miércoles, 25 de noviembre de 2026
+#  Simulation has been initialized
+# add wave -noreg {/tb_growth_fsm/clk}
+# add wave -noreg {/tb_growth_fsm/rst}
+# add wave -noreg {/tb_growth_fsm/ev}
+# add wave -noreg {/tb_growth_fsm/racha}
+# add wave -noreg {/tb_growth_fsm/etapa}
+# add wave -noreg {/tb_growth_fsm/evol}
+# add wave -noreg {/tb_growth_fsm/errores}
+# add wave -noreg {/tb_growth_fsm/n_evol}
+# add wave -noreg {/tb_growth_fsm/k}
+# add wave -noreg {/tb_growth_fsm/evalua.r}
+# add wave -noreg {/tb_growth_fsm/evalua.esp}
+# VSIM: 11 object(s) traced.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/wave.asdb'.
+run
+# KERNEL: === tb_growth_fsm: inicio ===
+# KERNEL: Etapa BABY alcanzada con racha 3
+# KERNEL: Racha rota: se conserva BABY
+# KERNEL: Etapa YOUNG alcanzada con racha 7
+# KERNEL: Etapa ADULT alcanzada con racha 14
+# KERNEL: Racha 20: una etapa por evaluacion -> OK si no hay errores arriba
+# KERNEL: RESULTADO tb_growth_fsm: PASS
+# RUNTIME: Info: RUNTIME_0068 tb_growth_fsm.v (86): $finish called.
+# KERNEL: Time: 2260 ns,  Iteration: 1,  Instance: /tb_growth_fsm,  Process: @INITIAL#52_2@.
+# KERNEL: stopped at time: 2260 ns
+# VSIM: Simulation has finished. There are no more test vectors to simulate.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_growth.asdb'.
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_growth.asdb ... Done
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_growth.awc ... Done
+endsim
+# VSIM: Simulation has finished.
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+asim -O5 +access +r +m+tb_habit_sched tb_habit_sched
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# VSIM: Stack memory: 32MB
+# VSIM: Retval memory: 32MB
+# 
+# KERNEL: Main thread initiated.
+# KERNEL: Kernel process initialization phase.
+# ELAB2: Elaboration final pass...
+# ELAB2: Create instances ...
+# KERNEL: Time resolution set to 1ps.
+# ELAB2: Create instances complete.
+# SLP: Started
+# SLP: Elaboration phase ...
+# SLP: Elaboration phase ... done : 0.0 [s]
+# SLP: Generation phase ...
+# SLP: Generation phase ... done : 0.5 [s]
+# SLP: Finished : 0.5 [s]
+# SLP: 0 primitives and 17 (100.00%) other processes in SLP
+# SLP: 61 (100.00%) signals in SLP and 0 interface signals
+# ELAB2: Elaboration final pass complete - time: 0.5 [s].
+# KERNEL: SLP loading done - time: 0.0 [s].
+# KERNEL: Warning: You are using the Active-HDL Student Edition. The performance of simulation is running at a reduced rate.
+# KERNEL: Warning: Contact Aldec for available upgrade options - sales@aldec.com.
+# KERNEL: SLP simulation initialization done - time: 0.0 [s].
+# KERNEL: Kernel process initialization done.
+# Allocation: Simulator allocated 533 kB (elbread=427 elab2=35 kernel=71 sdf=0)
+# KERNEL: ASDB file was created in location C:\My_Designs\HabitPet\HabitPet\src\wave.asdb
+#  10:37 a. m., miércoles, 25 de noviembre de 2026
+#  Simulation has been initialized
+# add wave -noreg {/tb_habit_sched/clk}
+# add wave -noreg {/tb_habit_sched/rst}
+# add wave -noreg {/tb_habit_sched/tmin}
+# add wave -noreg {/tb_habit_sched/habA}
+# add wave -noreg {/tb_habit_sched/bA}
+# add wave -noreg {/tb_habit_sched/dispB}
+# add wave -noreg {/tb_habit_sched/bB}
+# add wave -noreg {/tb_habit_sched/pendA}
+# add wave -noreg {/tb_habit_sched/hechoA}
+# add wave -noreg {/tb_habit_sched/falloA}
+# add wave -noreg {/tb_habit_sched/pendB}
+# add wave -noreg {/tb_habit_sched/hechoB}
+# add wave -noreg {/tb_habit_sched/falloB}
+# add wave -noreg {/tb_habit_sched/restA}
+# add wave -noreg {/tb_habit_sched/restB}
+# add wave -noreg {/tb_habit_sched/errores}
+# add wave -noreg {/tb_habit_sched/nhA}
+# add wave -noreg {/tb_habit_sched/nfA}
+# add wave -noreg {/tb_habit_sched/nhB}
+# add wave -noreg {/tb_habit_sched/nfB}
+# add wave -noreg {/tb_habit_sched/i}
+# add wave -noreg {/tb_habit_sched/chk.cond}
+# add wave -noreg {/tb_habit_sched/chk.txt}
+# VSIM: 23 object(s) traced.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/wave.asdb'.
+run
+# KERNEL: === tb_habit_sched: inicio ===
+# KERNEL: OK   : A: sin recordatorio antes del minuto 5
+# KERNEL: OK   : A1: recordatorio en minuto 5, rest=2
+# KERNEL: OK   : A2: confirmado -> hecho=1
+# KERNEL: OK   : A3: sin recordatorio en minutos 6..9
+# KERNEL: OK   : A3: recordatorio en minuto 10
+# KERNEL: OK   : A4: minuto 11 rest=1
+# KERNEL: OK   : A4: vencido en minuto 12 -> fallo=1
+# KERNEL: OK   : A5: pulsar sin recordatorio no cuenta
+# KERNEL: OK   : A6: recordatorio en minuto 15
+# KERNEL: OK   : A6: deshabilitar limpia sin fallo
+# KERNEL: OK   : A7: recordatorio 5 min tras rehabilitar
+# KERNEL: OK   : A7: boton gana al vencimiento
+# KERNEL: OK   : B1: disparo -> pendiente rest=3
+# KERNEL: OK   : B1: confirmado -> hecho=1
+# KERNEL: OK   : B2: aun pendiente tras 2 min
+# KERNEL: OK   : B2: vencido al 3er minuto
+# KERNEL: OK   : B3: redisparo -> fallo del anterior
+# KERNEL: OK   : B3: confirmado el nuevo
+# KERNEL: Totales A: hechos=2 fallos=1 | B: hechos=2 fallos=2
+# KERNEL: RESULTADO tb_habit_sched: PASS
+# RUNTIME: Info: RUNTIME_0068 tb_habit_sched.v (141): $finish called.
+# KERNEL: Time: 3640 ns,  Iteration: 1,  Instance: /tb_habit_sched,  Process: @INITIAL#78_2@.
+# KERNEL: stopped at time: 3640 ns
+# VSIM: Simulation has finished. There are no more test vectors to simulate.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_habit_sched.asdb'.
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_habit_sched.asdb ... Done
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_habit_sched.awc ... Done
+endsim
+# VSIM: Simulation has finished.
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+asim -O5 +access +r +m+tb_habit_tracker tb_habit_tracker
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# VSIM: Stack memory: 32MB
+# VSIM: Retval memory: 32MB
+# 
+# KERNEL: Main thread initiated.
+# KERNEL: Kernel process initialization phase.
+# ELAB2: Elaboration final pass...
+# ELAB2: Create instances ...
+# KERNEL: Time resolution set to 1ps.
+# ELAB2: Create instances complete.
+# SLP: Started
+# SLP: Elaboration phase ...
+# SLP: Elaboration phase ... done : 0.0 [s]
+# SLP: Generation phase ...
+# SLP: Generation phase ... done : 0.8 [s]
+# SLP: Finished : 0.8 [s]
+# SLP: 0 primitives and 10 (100.00%) other processes in SLP
+# SLP: 63 (100.00%) signals in SLP and 0 interface signals
+# ELAB2: Elaboration final pass complete - time: 0.8 [s].
+# KERNEL: SLP loading done - time: 0.1 [s].
+# KERNEL: Warning: You are using the Active-HDL Student Edition. The performance of simulation is running at a reduced rate.
+# KERNEL: Warning: Contact Aldec for available upgrade options - sales@aldec.com.
+# KERNEL: SLP simulation initialization done - time: 0.0 [s].
+# KERNEL: Kernel process initialization done.
+# Allocation: Simulator allocated 538 kB (elbread=427 elab2=40 kernel=70 sdf=0)
+# KERNEL: ASDB file was created in location C:\My_Designs\HabitPet\HabitPet\src\wave.asdb
+#  10:39 a. m., miércoles, 25 de noviembre de 2026
+#  Simulation has been initialized
+# add wave -noreg {/tb_habit_tracker/clk}
+# add wave -noreg {/tb_habit_tracker/rst}
+# add wave -noreg {/tb_habit_tracker/hp}
+# add wave -noreg {/tb_habit_tracker/fp}
+# add wave -noreg {/tb_habit_tracker/fin}
+# add wave -noreg {/tb_habit_tracker/hechos_hoy}
+# add wave -noreg {/tb_habit_tracker/fallos_hoy}
+# add wave -noreg {/tb_habit_tracker/hechos_ayer}
+# add wave -noreg {/tb_habit_tracker/fallos_ayer}
+# add wave -noreg {/tb_habit_tracker/racha}
+# add wave -noreg {/tb_habit_tracker/hechos_hab}
+# add wave -noreg {/tb_habit_tracker/fallos_hab}
+# add wave -noreg {/tb_habit_tracker/pct_ayer}
+# add wave -noreg {/tb_habit_tracker/dia_exitoso}
+# add wave -noreg {/tb_habit_tracker/eval_p}
+# add wave -noreg {/tb_habit_tracker/ocupado}
+# add wave -noreg {/tb_habit_tracker/errores}
+# add wave -noreg {/tb_habit_tracker/n_eval}
+# add wave -noreg {/tb_habit_tracker/eval_d}
+# add wave -noreg {/tb_habit_tracker/pulsos.mh}
+# add wave -noreg {/tb_habit_tracker/pulsos.mf}
+# add wave -noreg {/tb_habit_tracker/pulsos.n}
+# add wave -noreg {/tb_habit_tracker/pulsos.k}
+# add wave -noreg {/tb_habit_tracker/cierra_dia.dia}
+# add wave -noreg {/tb_habit_tracker/cierra_dia.h_esp}
+# add wave -noreg {/tb_habit_tracker/cierra_dia.f_esp}
+# add wave -noreg {/tb_habit_tracker/cierra_dia.pct_esp}
+# add wave -noreg {/tb_habit_tracker/cierra_dia.ex_esp}
+# add wave -noreg {/tb_habit_tracker/cierra_dia.racha_esp}
+# add wave -noreg {/tb_habit_tracker/cierra_dia.ne}
+# VSIM: 30 object(s) traced.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/wave.asdb'.
+run
+# KERNEL: === tb_habit_tracker: inicio ===
+# KERNEL: OK: contadores por habito (agua=3 hechos, pausa=1 fallo)
+# KERNEL: ERROR dia 1: pct=75 ex=1 racha=1 ayer=3/1 (esp 75 1 1 3/1)
+# KERNEL: ERROR dia 2: pct=25 ex=0 racha=0 ayer=1/3 (esp 25 0 0 1/3)
+# KERNEL: OK dia 3: 0 hechos / 0 fallos -> 0 % exitoso=0 racha=0
+# KERNEL: ERROR dia 4: pct=66 ex=0 racha=0 ayer=2/1 (esp 66 0 0 2/1)
+# KERNEL: ERROR dia 5: pct=100 ex=1 racha=1 ayer=40/0 (esp 100 1 1 40/0)
+# KERNEL: ERROR dia 6: pct=100 ex=1 racha=2 ayer=94/0 (esp 100 1 2 94/0)
+# KERNEL: ERROR dia 7: pct=74 ex=0 racha=0 ayer=70/24 (esp 74 0 0 70/24)
+# KERNEL: ERROR dia 8: pct=75 ex=1 racha=1 ayer=71/23 (esp 75 1 1 71/23)
+# KERNEL: ERROR dia 9: pct=100 ex=1 racha=2 ayer=255/0 (esp 100 1 2 255/0)
+# KERNEL: OK: pulso coincidente con fin_dia cuenta en el dia nuevo
+# KERNEL: RESULTADO tb_habit_tracker: FAIL (8 errores)
+# RUNTIME: Info: RUNTIME_0068 tb_habit_tracker.v (152): $finish called.
+# KERNEL: Time: 27620 ns,  Iteration: 1,  Instance: /tb_habit_tracker,  Process: @INITIAL#100_2@.
+# KERNEL: stopped at time: 27620 ns
+# VSIM: Simulation has finished. There are no more test vectors to simulate.
+# Waveform file 'C:/My_Designs/HabitPet/HabitPet/src/sim_habit_tracker.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_habit_tracker.asdb'.
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_habit_tracker.asdb ... Done
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_habit_tracker.awc ... Done
+endsim
+# VSIM: Simulation has finished.
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+asim -O5 +access +r +m+tb_habitpet_top tb_habitpet_top
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# VSIM: Stack memory: 32MB
+# VSIM: Retval memory: 32MB
+# 
+# KERNEL: Main thread initiated.
+# KERNEL: Kernel process initialization phase.
+# ELAB2: Elaboration final pass...
+# ELAB2: Create instances ...
+# KERNEL: Time resolution set to 1ps.
+# ELAB2: Create instances complete.
+# SLP: Started
+# SLP: Elaboration phase ...
+# SLP: Elaboration phase ... done : 0.0 [s]
+# SLP: Generation phase ...
+# SLP: Generation phase ... done : 0.5 [s]
+# SLP: Finished : 0.6 [s]
+# SLP: 0 primitives and 85 (100.00%) other processes in SLP
+# SLP: 373 (100.00%) signals in SLP and 0 interface signals
+# ELAB2: Elaboration final pass complete - time: 0.6 [s].
+# KERNEL: SLP loading done - time: 0.0 [s].
+# KERNEL: Warning: You are using the Active-HDL Student Edition. The performance of simulation is running at a reduced rate.
+# KERNEL: Warning: Contact Aldec for available upgrade options - sales@aldec.com.
+# KERNEL: SLP simulation initialization done - time: 0.0 [s].
+# KERNEL: Kernel process initialization done.
+# Allocation: Simulator allocated 612 kB (elbread=427 elab2=111 kernel=73 sdf=0)
+# KERNEL: ASDB file was created in location C:\My_Designs\HabitPet\HabitPet\src\wave.asdb
+#  10:40 a. m., miércoles, 25 de noviembre de 2026
+#  Simulation has been initialized
+# add wave -noreg {/tb_habitpet_top/clk}
+# add wave -noreg {/tb_habitpet_top/rst_n}
+# add wave -noreg {/tb_habitpet_top/key_n}
+# add wave -noreg {/tb_habitpet_top/sw}
+# add wave -noreg {/tb_habitpet_top/mascara}
+# add wave -noreg {/tb_habitpet_top/btn_n}
+# add wave -noreg {/tb_habitpet_top/uart_txd}
+# add wave -noreg {/tb_habitpet_top/latido}
+# add wave -noreg {/tb_habitpet_top/despierto}
+# add wave -noreg {/tb_habitpet_top/eval_dia}
+# add wave -noreg {/tb_habitpet_top/uart_ocupado}
+# add wave -noreg {/tb_habitpet_top/vista}
+# add wave -noreg {/tb_habitpet_top/led_habito}
+# add wave -noreg {/tb_habitpet_top/pendientes}
+# add wave -noreg {/tb_habitpet_top/animo}
+# add wave -noreg {/tb_habitpet_top/etapa}
+# add wave -noreg {/tb_habitpet_top/hora}
+# add wave -noreg {/tb_habitpet_top/desp_h}
+# add wave -noreg {/tb_habitpet_top/dormir_h}
+# add wave -noreg {/tb_habitpet_top/minuto}
+# add wave -noreg {/tb_habitpet_top/segundo}
+# add wave -noreg {/tb_habitpet_top/pct_ayer}
+# add wave -noreg {/tb_habitpet_top/racha}
+# add wave -noreg {/tb_habitpet_top/hechos_hoy}
+# add wave -noreg {/tb_habitpet_top/fallos_hoy}
+# add wave -noreg {/tb_habitpet_top/errores}
+# add wave -noreg {/tb_habitpet_top/n_latido}
+# add wave -noreg {/tb_habitpet_top/latido_d}
+# add wave -noreg {/tb_habitpet_top/tramas_ok}
+# add wave -noreg {/tb_habitpet_top/tramas_mal}
+# add wave -noreg {/tb_habitpet_top/idx}
+# add wave -noreg {/tb_habitpet_top/rb}
+# add wave -noreg {/tb_habitpet_top/cx}
+# add wave -noreg {/tb_habitpet_top/rx_uart.b}
+# add wave -noreg {/tb_habitpet_top/verifica_dia.dia}
+# add wave -noreg {/tb_habitpet_top/verifica_dia.h_esp}
+# add wave -noreg {/tb_habitpet_top/verifica_dia.f_esp}
+# add wave -noreg {/tb_habitpet_top/verifica_dia.pct_esp}
+# add wave -noreg {/tb_habitpet_top/verifica_dia.racha_esp}
+# add wave -noreg {/tb_habitpet_top/verifica_dia.animo_esp}
+# add wave -noreg {/tb_habitpet_top/verifica_dia.etapa_esp}
+# VSIM: 41 object(s) traced.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/wave.asdb'.
+run
+# KERNEL: === tb_habitpet_top: inicio (MODO SIM) ===
+# KERNEL: OK: estado inicial 07:00, dormir 23:00, NORMAL, EGG
+# KERNEL: ERROR dia 1: 94/0 pct=100 racha=1 animo=2 etapa=0 (7:0)
+# KERNEL:           esperado 94/0 pct=100 racha=1 animo=3 etapa=0
+# KERNEL: ERROR dia 2: 0/94 pct=0 racha=0 animo=3 etapa=0 (7:0)
+# KERNEL:           esperado 0/94 pct=0 racha=0 animo=2 etapa=0
+# KERNEL: OK dia 3 (t=5184880000): 32 hechos / 62 fallos -> 34 % racha=0 animo=2 etapa=0
+# KERNEL: ERROR dia 4: 94/0 pct=100 racha=1 animo=2 etapa=0 (7:0)
+# KERNEL:           esperado 94/0 pct=100 racha=1 animo=3 etapa=0
+# KERNEL: OK dia 5 (t=8640880000): 94 hechos / 0 fallos -> 100 % racha=2 animo=3 etapa=0
+# KERNEL: ERROR dia 6: 94/0 pct=100 racha=3 animo=3 etapa=0 (7:0)
+# KERNEL:           esperado 94/0 pct=100 racha=3 animo=3 etapa=1
+# KERNEL: ERROR dia 7: 0/94 pct=0 racha=0 animo=3 etapa=1 (7:0)
+# KERNEL:           esperado 0/94 pct=0 racha=0 animo=2 etapa=1
+# KERNEL: Tramas UART validas: 120, invalidas: 0
+# KERNEL: Conmutaciones del latido: 12098
+# KERNEL: RESULTADO tb_habitpet_top: FAIL (5 errores)
+# RUNTIME: Info: RUNTIME_0068 tb_habitpet_top.v (208): $finish called.
+# KERNEL: Time: 12096580 ns,  Iteration: 1,  Instance: /tb_habitpet_top,  Process: @INITIAL#176_4@.
+# KERNEL: stopped at time: 12096580 ns
+# VSIM: Simulation has finished. There are no more test vectors to simulate.
+# Waveform file 'C:/My_Designs/HabitPet/HabitPet/src/sim_habitpet_top.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sim_habitpet_top.asdb'.
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_habitpet_top.asdb ... Done
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sim_habitpet_top.awc ... Done
+endsim
+# VSIM: Simulation has finished.
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# Error: Accelerated Waveform: Simulation database is not connected. Initialize simulation or load simulation database by opening waveform file (AWC, ASDB).
+asim -O5 +access +r +m+tb_habitpet_uart tb_habitpet_uart
+# ELBREAD: Elaboration process.
+# ELBREAD: Elaboration time 0.0 [s].
+# VSIM: Stack memory: 32MB
+# VSIM: Retval memory: 32MB
+# 
+# KERNEL: Main thread initiated.
+# KERNEL: Kernel process initialization phase.
+# ELAB2: Elaboration final pass...
+# ELAB2: Create instances ...
+# KERNEL: Time resolution set to 1ps.
+# ELAB2: Create instances complete.
+# SLP: Started
+# SLP: Elaboration phase ...
+# SLP: Elaboration phase ... done : 0.0 [s]
+# SLP: Generation phase ...
+# SLP: Generation phase ... done : 0.5 [s]
+# SLP: Finished : 0.6 [s]
+# SLP: 0 primitives and 7 (100.00%) other processes in SLP
+# SLP: 81 (97.59%) signals in SLP and 2 (2.41%) interface signals
+# ELAB2: Elaboration final pass complete - time: 0.6 [s].
+# KERNEL: SLP loading done - time: 0.0 [s].
+# KERNEL: Warning: You are using the Active-HDL Student Edition. The performance of simulation is running at a reduced rate.
+# KERNEL: Warning: Contact Aldec for available upgrade options - sales@aldec.com.
+# KERNEL: SLP simulation initialization done - time: 0.0 [s].
+# KERNEL: Kernel process initialization done.
+# Allocation: Simulator allocated 4642 kB (elbread=427 elab2=4142 kernel=73 sdf=0)
+# KERNEL: ASDB file was created in location C:\My_Designs\HabitPet\HabitPet\src\wave.asdb
+#  10:45 a. m., miércoles, 25 de noviembre de 2026
+#  Simulation has been initialized
+# add wave -noreg {/tb_habitpet_uart/clk}
+# add wave -noreg {/tb_habitpet_uart/rst}
+# add wave -noreg {/tb_habitpet_uart/enviar}
+# add wave -noreg {/tb_habitpet_uart/hora}
+# add wave -noreg {/tb_habitpet_uart/minuto}
+# add wave -noreg {/tb_habitpet_uart/segundo}
+# add wave -noreg {/tb_habitpet_uart/animo}
+# add wave -noreg {/tb_habitpet_uart/etapa}
+# add wave -noreg {/tb_habitpet_uart/despierto}
+# add wave -noreg {/tb_habitpet_uart/exitoso}
+# add wave -noreg {/tb_habitpet_uart/pend}
+# add wave -noreg {/tb_habitpet_uart/pct}
+# add wave -noreg {/tb_habitpet_uart/racha}
+# add wave -noreg {/tb_habitpet_uart/hhoy}
+# add wave -noreg {/tb_habitpet_uart/fhoy}
+# add wave -noreg {/tb_habitpet_uart/desp}
+# add wave -noreg {/tb_habitpet_uart/dorm}
+# add wave -noreg {/tb_habitpet_uart/hhab}
+# add wave -noreg {/tb_habitpet_uart/fhab}
+# add wave -noreg {/tb_habitpet_uart/rhab}
+# add wave -noreg {/tb_habitpet_uart/tx}
+# add wave -noreg {/tb_habitpet_uart/ocupado}
+# add wave -noreg {/tb_habitpet_uart/trama_fin}
+# add wave -noreg {/tb_habitpet_uart/errores}
+# add wave -noreg {/tb_habitpet_uart/n_tramas}
+# add wave -noreg {/tb_habitpet_uart/esp}
+# add wave -noreg {/tb_habitpet_uart/rx}
+# add wave -noreg {/tb_habitpet_uart/rb}
+# add wave -noreg {/tb_habitpet_uart/k}
+# add wave -noreg {/tb_habitpet_uart/construye_esperada.n}
+# add wave -noreg {/tb_habitpet_uart/construye_esperada.x}
+# add wave -noreg {/tb_habitpet_uart/rx_uart.b}
+# add wave -noreg {/tb_habitpet_uart/recibe_y_compara.num}
+# add wave -noreg {/tb_habitpet_uart/recibe_y_compara.n}
+# add wave -noreg {/tb_habitpet_uart/recibe_y_compara.malos}
+# VSIM: 35 object(s) traced.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/wave.asdb'.
+run
+# KERNEL: === tb_habitpet_uart: inicio ===
+# KERNEL: OK: trama 1 (26 bytes, checksum 0x7d) correcta
+# KERNEL: OK: pulsos de 'enviar' durante la trama ignorados
+# KERNEL: OK: trama 2 (26 bytes, checksum 0x74) correcta
+# KERNEL: RESULTADO tb_habitpet_uart: PASS
+# RUNTIME: Info: RUNTIME_0068 tb_habitpet_uart.v (170): $finish called.
+# KERNEL: Time: 87720 ns,  Iteration: 1,  Instance: /tb_habitpet_uart,  Process: @INITIAL#120_6@.
+# KERNEL: stopped at time: 87720 ns
+# VSIM: Simulation has finished. There are no more test vectors to simulate.
+# Waveform file 'untitled.awc' connected to 'C:/My_Designs/HabitPet/HabitPet/src/sin_habitpet_uart.asdb'.
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sin_habitpet_uart.asdb ... Done
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sin_habitpet_uart.awc ... Done
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sin_habitpet_uart.awc ... Done
+# Adding file C:\My_Designs\HabitPet\HabitPet\src\sin_habitpet_uart.awc ... Done
+# Design: Error: Cannot rename file "sin_habitpet_uart.asdb" to "in_habitpet_uart.asdb"

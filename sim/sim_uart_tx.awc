@@ -1,0 +1,68 @@
+<config>
+    <version>
+        3.1
+    </version>
+    <comment>
+    </comment>
+    <databases>
+        <database id="">*virtual*</database>
+        <database id="10a51d93757eaa25126bb4af3d460000">sim_uart_tx.asdb</database>
+    </databases>
+    <gridshown/>
+    <signallists>
+        <signallist id="0">
+        <signal>/tb_uart_tx/clk</signal>
+        <signal>/tb_uart_tx/rst</signal>
+        <signal>/tb_uart_tx/ini</signal>
+        <signal>/tb_uart_tx/dato</signal>
+        <signal>/tb_uart_tx/tx</signal>
+        <signal>/tb_uart_tx/ocupado</signal>
+        <signal>/tb_uart_tx/fin</signal>
+        <signal>/tb_uart_tx/iniR</signal>
+        <signal>/tb_uart_tx/txR</signal>
+        <signal>/tb_uart_tx/ocR</signal>
+        <signal>/tb_uart_tx/finR</signal>
+        <signal>/tb_uart_tx/errores</signal>
+        <signal>/tb_uart_tx/n_fin</signal>
+        <signal>/tb_uart_tx/rx_byte</signal>
+        <signal>/tb_uart_tx/rx_uart.b</signal>
+        <signal>/tb_uart_tx/envia.v</signal>
+        <signal>/tb_uart_tx/lista</signal>
+        <signal>/tb_uart_tx/i</signal>
+        <signal>/tb_uart_tx/j</signal>
+        <signal>/tb_uart_tx/t_flanco</signal>
+        <signal>/tb_uart_tx/n_med</signal>
+        <signal>/tb_uart_tx/tx_d</signal>
+        <signal>/tb_uart_tx/ciclo</signal>
+        <signal>/tb_uart_tx/tR0</signal>
+        <signal>/tb_uart_tx/tR1</signal>
+        </signallist>
+    </signallists>
+    <timebases>
+        <timebase id="0">
+            <time start_time="0" end_time="99257093" />
+        </timebase>
+    </timebases>
+    <prefbases>
+        <prefbase id="0" >
+        </prefbase>
+    </prefbases>
+    <bookmarkbases>
+        <bookmarks id="0">
+        </bookmarks>
+    </bookmarkbases>
+    <cursorbases>
+        <cursors id="0">
+            <cursor value="96770000" label="Cursor 1" locked="0" />
+        </cursors>
+    </cursorbases>
+    <measurementbases>
+    </measurementbases>
+    <commentbases>
+        <comments id="0">
+        </comments>
+    </commentbases>
+    <views>
+        <view signallist="0" propertybase="0" prefbase="0" type="1" bookmarks="0" cursors="0" measurements="-1" comments="-1" />
+    </views>
+</config>

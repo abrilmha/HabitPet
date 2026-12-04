@@ -1,0 +1,1206 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+% Configuración en español (con respaldo si la instalación no trae spanish.ldf)
+\IfFileExists{spanish.ldf}{\usepackage[spanish,es-noshorthands,es-nopercent]{babel}}{\usepackage{babel}\babelprovide[import,main]{spanish}}
+\AtBeginDocument{\renewcommand{\tablename}{Tabla}\renewcommand{\listtablename}{Índice de tablas}}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!60!black}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{3em}
+
+% Encabezado y pie de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small HabitPet --- Manual de usuario}
+\fancyhead[R]{\small \nouppercase{\leftmark}}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Cuadros de aviso
+\newtcolorbox{nota}{colback=blue!4,colframe=blue!45!black,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,title=Nota,fonttitle=\bfseries\small}
+\newtcolorbox{importante}{colback=orange!6,colframe=orange!70!black,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,title=Importante,fonttitle=\bfseries\small}
+\newtcolorbox{precaucion}{colback=red!5,colframe=red!60!black,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,title=Precaución,fonttitle=\bfseries\small}
+\newtcolorbox{consejo}{colback=green!5,colframe=green!45!black,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,title=Consejo,fonttitle=\bfseries\small}
+
+% Atajos
+\newcommand{\sw}[1]{\texttt{SW#1}}
+\newcommand{\led}[1]{\texttt{LEDR#1}}
+\newcommand{\key}[1]{\texttt{KEY#1}}
+\newcommand{\repo}{\url{https://github.com/abrilmha/HabitPet}}   
+
+\begin{document}
+
+%============================================================================
+% PORTADA
+%============================================================================
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Huge\bfseries HabitPet\par}
+\vspace{0.4cm}
+{\LARGE Manual de usuario\par}
+\vspace{0.8cm}
+{\large Mascota virtual para la formación de hábitos saludables\\
+implementada en una FPGA Intel MAX~10\par}
+\vspace{1.5cm}
+
+
+\vspace{1.5cm}
+{\large Anellisse Herrera Maldonado\\
+Abril Morales Huerta\\
+José Manuel Daniel Morales\par}
+\vspace{0.8cm}
+{Universidad de las Américas Puebla (UDLAP)\\
+Sistemas Embebidos --- Dr. Gerardo Díaz\par}
+\vfill
+{\today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%============================================================================
+\section{Introducción}
+%============================================================================
+
+\subsection{¿Qué es HabitPet?}
+HabitPet es un dispositivo que te ayuda a mantener cuatro hábitos
+saludables a lo largo del día: \textbf{tomar agua}, \textbf{hacer pausas
+activas}, \textbf{descansar la vista de la pantalla} y \textbf{dormir a
+tu hora}. Para hacerlo más motivador, el dispositivo tiene una mascota
+virtual llamada \textbf{Loti}.
+
+Cada vez que llega el momento de un hábito, HabitPet te avisa con un LED
+y con un mensaje en la pantalla. Tú confirmas que lo cumpliste
+presionando el botón correspondiente. Al final de cada día, el sistema
+calcula qué porcentaje de los recordatorios atendiste, y Loti responde:
+
+\begin{itemize}
+  \item Su \textbf{ánimo} cambia según cómo te fue ese día: puede estar
+  feliz, normal, cansado o triste.
+  \item Su \textbf{etapa de crecimiento} avanza cuando mantienes varios
+  días buenos seguidos: pasa de huevo a bebé, a joven y finalmente a
+  adulto. Loti \emph{nunca} retrocede de etapa, así que un mal día no
+  borra tu progreso.
+\end{itemize}
+
+\subsection{¿Cómo está formado?}
+HabitPet tiene dos partes principales:
+
+\begin{enumerate}
+  \item \textbf{La tarjeta DE10-Lite (FPGA).} Es el ``cerebro'' del
+  sistema. Lleva la hora, genera los recordatorios, cuenta los hábitos
+  cumplidos y decide el ánimo y la etapa de Loti. También muestra la
+  información básica en sus LEDs y displays.
+  \item \textbf{El ESP32 con la pantalla TFT.} Recibe la información de
+  la FPGA y dibuja a Loti con todos los detalles. No toma ninguna
+  decisión: si se desconecta, la FPGA sigue funcionando normalmente.
+\end{enumerate}
+
+\subsection{Cómo usar este manual}
+Si es la primera vez que usas HabitPet, lee el manual en orden. Si solo
+necesitas consultar algo puntual, estas secciones te ayudarán:
+
+\begin{itemize}
+  \item Para armar el dispositivo: Sección~\ref{sec:armado}.
+  \item Para encenderlo por primera vez: Sección~\ref{sec:encendido}.
+  \item Para configurar tu horario: Sección~\ref{sec:horario}.
+  \item Para saber qué significa cada LED o display:
+  Sección~\ref{sec:indicadores}.
+  \item Si algo no funciona: Sección~\ref{sec:problemas}.
+  \item Para una consulta rápida: la hoja de referencia del
+  Apéndice~\ref{sec:referencia}.
+\end{itemize}
+
+\subsection{Convenciones}
+En este manual se usan las siguientes convenciones:
+
+\begin{itemize}
+  \item Los nombres de los controles de la tarjeta se escriben como
+  aparecen impresos en ella: \sw{0}--\sw{9} para los interruptores,
+  \key{0} y \key{1} para los botones, y \led{0}--\led{9} para los LEDs.
+  \item ``Interruptor \textbf{arriba}'' significa en posición 1
+  (encendido), y ``\textbf{abajo}'', en posición 0 (apagado).
+  \item Los recuadros de color destacan información útil:
+\end{itemize}
+
+\begin{nota}
+Información adicional que ayuda a entender el funcionamiento.
+\end{nota}
+\begin{importante}
+Algo que debes tener en cuenta para que el sistema funcione bien.
+\end{importante}
+\begin{precaucion}
+Una acción que puede dañar el equipo o hacerte perder información.
+\end{precaucion}
+
+%============================================================================
+\section{Seguridad y cuidados}
+%============================================================================
+HabitPet funciona con voltajes bajos y es seguro de usar. Aun así, sus
+componentes electrónicos están expuestos, por lo que conviene seguir
+estas recomendaciones:
+
+\begin{itemize}
+  \item Alimenta la tarjeta DE10-Lite y el ESP32 solo con cables USB en
+  buen estado, conectados a una computadora o a un cargador USB de 5~V.
+  \item Coloca el dispositivo sobre una superficie seca, plana y que no
+  conduzca electricidad. No lo uses cerca de líquidos; un vaso de agua
+  junto a la tarjeta es un riesgo real, sobre todo con un hábito de
+  hidratación.
+  \item Antes de tocar las tarjetas, toca un objeto metálico conectado a
+  tierra para descargar la electricidad estática de tu cuerpo.
+  \item Haz o cambia las conexiones de cables con todo \textbf{apagado}.
+  \item No dobles ni fuerces los pines de los conectores.
+\end{itemize}
+
+\begin{precaucion}
+En el conector JP1 de la DE10-Lite, el pin~11 entrega 5~V. \textbf{Nunca}
+conectes los pulsadores ni ningún cable de señal a ese pin: las entradas
+de la FPGA trabajan con 3.3~V y podrían dañarse. Usa el pin~12 como
+tierra (GND).
+\end{precaucion}
+
+\begin{importante}
+HabitPet es una herramienta de motivación, no un dispositivo médico. No
+mide cuánta agua bebes ni cuánto duermes: confía en que tú confirmes cada
+hábito con honestidad.
+\end{importante}
+
+%============================================================================
+\section{Componentes}
+%============================================================================
+
+\subsection{Contenido del equipo}
+La Tabla~\ref{tab:componentes} lista los elementos necesarios para usar
+HabitPet.
+
+\begin{table}[H]
+\centering
+\caption{Componentes de HabitPet.}
+\label{tab:componentes}
+\small
+\begin{tabularx}{\textwidth}{@{}c l X@{}}
+\toprule
+\textbf{Cant.} & \textbf{Componente} & \textbf{Función} \\ \midrule
+1 & Tarjeta Terasic DE10-Lite & Ejecuta toda la lógica de HabitPet \\
+1 & Cable USB tipo B & Alimenta y programa la DE10-Lite \\
+1 & ESP32 DevKit (ESP32-WROOM-32) & Recibe los datos y dibuja a Loti \\
+1 & Pantalla TFT de 2.4\,in (shield) & Muestra a Loti y la información del día \\
+1 & Cable micro USB & Alimenta y programa el ESP32 \\
+4 & Pulsadores táctiles & Confirman los hábitos: agua, pausa, pantalla y dormir \\
+1 & Protoboard & Base para los pulsadores \\
+--- & Cables jumper & Conexiones entre las tarjetas \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Controles e indicadores de la DE10-Lite}
+La Figura~\ref{fig:panel} muestra los elementos de la tarjeta que se usan
+para interactuar con HabitPet.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.5\columnwidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  disp/.style={draw, fill=gray!80, minimum width=0.75cm, minimum height=1.05cm, text=red!60, font=\large\ttfamily},
+  ledc/.style={circle, draw, fill=red!20, minimum size=0.33cm, inner sep=0pt},
+  swc/.style={draw, fill=gray!15, minimum width=0.42cm, minimum height=0.8cm, inner sep=0pt},
+  keyc/.style={draw, fill=gray!30, rounded corners=2pt, minimum width=0.9cm, minimum height=0.6cm},
+  lbl/.style={font=\scriptsize},
+  >={Stealth[length=2mm]}]
+
+  \draw[rounded corners=6pt, fill=blue!3] (-0.6,-4.6) rectangle (10.4,2.2);
+  \node[font=\bfseries\small] at (4.9,1.85) {DE10-Lite (vista simplificada)};
+
+  % Displays
+  \foreach \i/\n in {0/HEX5,1/HEX4,2/HEX3,3/HEX2,4/HEX1,5/HEX0}{
+    \node[disp] (h\i) at (1.6+\i*0.85,0.9) {8};
+    \node[lbl, below=1pt of h\i] {\n};
+  }
+
+  % LEDs
+  \foreach \i in {0,...,9}{
+    \node[ledc] (l\i) at (9.0-\i*0.85,-1.0) {};
+    \node[lbl, above=1pt of l\i] {\i};
+  }
+  \node[lbl, anchor=east] at (0.15,-1.0) {\texttt{LEDR}};
+
+  % Switches
+  \foreach \i in {0,...,9}{
+    \node[swc] (s\i) at (9.0-\i*0.85,-2.6) {};
+    \fill[gray!60] ($(s\i.south)+(-0.15,0.08)$) rectangle ($(s\i.center)+(0.15,0)$);
+    \node[lbl, below=1pt of s\i] {\i};
+  }
+  \node[lbl, anchor=east] at (0.15,-2.6) {\texttt{SW}};
+
+  % Keys
+  \node[keyc] (k1) at (9.5,1.25) {};
+  \node[keyc] (k0) at (9.5,0.45) {};
+  \node[lbl, left=2pt of k1] {\texttt{KEY1}};
+  \node[lbl, left=2pt of k0] {\texttt{KEY0}};
+
+  \node[lbl, align=center] at (4.9,-4.1) {Interruptor hacia arriba = 1 (encendido);
+  hacia abajo = 0 (apagado)};
+\end{tikzpicture}
+} 
+\caption{Controles e indicadores de la DE10-Lite que usa HabitPet. La
+posición real de los elementos en la tarjeta puede variar ligeramente.}
+\label{fig:panel}
+\end{figure}
+
+La función de cada control se resume en la Tabla~\ref{tab:controles}. Las
+secciones siguientes explican cada uno con detalle.
+
+\begin{table}[H]
+\centering
+\caption{Función de los controles de la DE10-Lite.}
+\label{tab:controles}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Control} & \textbf{Función} \\ \midrule
+\key{0} & Reinicia todo el sistema. El reloj vuelve a las 07:00:00. \\
+\key{1} & Ajusta la hora (solo con \sw{7} arriba). \\
+\sw{3}--\sw{0} & Hora de despertar (0 a 15~h). \\
+\sw{6}--\sw{4} & Horas de sueño (5 a 12~h). \\
+\sw{7} & Arriba: modo de ajuste de hora (el reloj se detiene). \\
+\sw{8} & En ajuste: elige si \key{1} suma 1~hora o 10~minutos. En modo
+demostración, con \sw{7} abajo: activa el avance rápido. \\
+\sw{9} & Cambia lo que muestran los displays: hora o estadísticas. \\
+Pulsadores externos & Confirman los hábitos: agua, pausa, pantalla y dormir. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+%============================================================================
+\section{Armado y conexiones}\label{sec:armado}
+%============================================================================
+\begin{importante}
+Haz todas las conexiones con las dos tarjetas desconectadas de la
+corriente. Revisa cada cable dos veces antes de encender.
+\end{importante}
+
+\subsection{Paso 1: pulsadores de hábitos}
+Los cuatro pulsadores se colocan en la protoboard y se conectan al
+conector JP1 de la DE10-Lite. Cada pulsador tiene dos patas: una va a su
+pin de señal y la otra a tierra (GND). No necesitas resistencias, porque
+la FPGA usa resistencias internas.
+
+\begin{table}[H]
+\centering
+\caption{Conexión de los pulsadores al conector JP1.}
+\label{tab:pulsadores}
+\small
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+\textbf{Pulsador} & \textbf{Hábito} & \textbf{Pata 1 a\ldots} & \textbf{Pata 2 a\ldots} \\ \midrule
+1 & Agua            & JP1 pin 1 (GPIO0) & GND (JP1 pin 12) \\
+2 & Pausa activa    & JP1 pin 2 (GPIO1) & GND (JP1 pin 12) \\
+3 & Descanso visual & JP1 pin 3 (GPIO2) & GND (JP1 pin 12) \\
+4 & Dormir          & JP1 pin 4 (GPIO3) & GND (JP1 pin 12) \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{consejo}
+Conecta el pin~12 de JP1 a una de las líneas largas de la protoboard y
+úsala como tierra común para los cuatro pulsadores. Etiqueta cada
+pulsador con el nombre de su hábito para no confundirlos.
+\end{consejo}
+
+\subsection{Paso 2: pantalla y ESP32}
+La pantalla TFT se conecta al ESP32 con cables jumper, según la
+Tabla~\ref{tab:shield}. Los pines del shield que no aparecen en la tabla
+(3.3V, SD\_SCK, SD\_DO, SD\_DI, SD\_SS y F\_CS) no se conectan.
+
+\begin{table}[H]
+\centering
+\caption{Conexión entre la pantalla TFT y el ESP32.}
+\label{tab:shield}
+\small
+\begin{tabular}{@{}ll@{\hspace{1.5cm}}ll@{}}
+\toprule
+\textbf{Pantalla} & \textbf{ESP32} & \textbf{Pantalla} & \textbf{ESP32} \\ \midrule
+LCD\_RD  & GPIO2  & LCD\_D0 & GPIO12 \\
+LCD\_WR  & GPIO4  & LCD\_D1 & GPIO13 \\
+LCD\_RS  & GPIO15 & LCD\_D2 & GPIO26 \\
+LCD\_CS  & GPIO33 & LCD\_D3 & GPIO25 \\
+LCD\_RST & GPIO32 & LCD\_D4 & GPIO17 (TX2) \\
+5V       & VIN    & LCD\_D5 & GPIO16 (RX2) \\
+GND      & GND    & LCD\_D6 & GPIO27 \\
+         &        & LCD\_D7 & GPIO14 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Paso 3: enlace entre la FPGA y el ESP32}
+Solo se necesitan dos cables entre las tarjetas:
+
+\begin{table}[H]
+\centering
+\caption{Conexión entre la DE10-Lite y el ESP32.}
+\label{tab:enlace}
+\small
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{DE10-Lite} & \textbf{ESP32} & \textbf{Función} \\ \midrule
+Conector Arduino, pin IO1 & GPIO35 & Datos de la FPGA hacia la pantalla \\
+GND (conector Arduino)    & GND    & Tierra común \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{importante}
+La tierra común es \textbf{obligatoria}. Sin ella, el ESP32 no puede
+interpretar los datos y la pantalla mostrará ``SIN SENAL''.
+\end{importante}
+
+\subsection{Paso 4: alimentación}
+\begin{enumerate}
+  \item Conecta el cable USB tipo B a la DE10-Lite y a una computadora o
+  cargador USB.
+  \item Conecta el cable micro USB al ESP32 y a otra entrada USB.
+\end{enumerate}
+
+La Figura~\ref{fig:conexiones} resume todas las conexiones.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.5\columnwidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  blk/.style={draw, rounded corners=3pt, fill=gray!6, align=center, minimum height=12mm, text width=3cm},
+  >={Stealth[length=2.2mm]}]
+  \node[blk, fill=gray!18, minimum height=26mm] (fpga) {\textbf{DE10-Lite}\\FPGA MAX~10};
+  \node[blk, left=30mm of fpga, text width=2.4cm] (btn) {4 pulsadores\\(protoboard)};
+  \node[blk, right=30mm of fpga, text width=2.4cm] (esp) {\textbf{ESP32}};
+  \node[blk, below=12mm of esp, text width=2.4cm] (tft) {\textbf{Pantalla TFT}};
+  \node[blk, below=12mm of fpga] (usb1) {USB (5~V)};
+  \node[blk, above=12mm of esp, text width=2.4cm] (usb2) {USB (5~V)};
+
+  \draw[->] (btn) -- node[above, font=\footnotesize]{JP1, pines 1--4} node[below, font=\footnotesize]{GND: pin 12} (fpga);
+  \draw[->] ([yshift=3mm]fpga.east) -- node[above, font=\footnotesize]{IO1 $\rightarrow$ GPIO35} ([yshift=3mm]esp.west);
+  \draw ([yshift=-3mm]fpga.east) -- node[below, font=\footnotesize]{GND $-$ GND} ([yshift=-3mm]esp.west);
+  \draw[->] (esp) -- node[right, font=\footnotesize]{bus paralelo} (tft);
+  \draw[->] (usb1) -- (fpga);
+  \draw[->] (usb2) -- (esp);
+\end{tikzpicture}
+}
+\caption{Diagrama de conexiones de HabitPet.}
+\label{fig:conexiones}
+\end{figure}
+
+%============================================================================
+\section{Primer encendido}\label{sec:encendido}
+%============================================================================
+
+\subsection{Antes de empezar}
+Este manual supone que la FPGA y el ESP32 ya tienen cargados los
+programas de HabitPet. Si no es así, sigue primero las instrucciones de
+la Sección~\ref{sec:programar}.
+
+\subsection{Encendido paso a paso}
+\begin{enumerate}
+  \item Coloca todos los interruptores \sw{0}--\sw{9} hacia abajo.
+  \item Configura tu horario con \sw{0}--\sw{6} (Sección~\ref{sec:horario}).
+  Para empezar, puedes usar el horario de ejemplo: \sw{0}, \sw{1},
+  \sw{2}, \sw{4} y \sw{5} arriba. Así despiertas a las 7:00 y duermes a
+  las 23:00.
+  \item Conecta la alimentación de las dos tarjetas.
+  \item Presiona \key{0} una vez para reiniciar el sistema.
+\end{enumerate}
+
+\subsection{Qué debes ver}
+Si todo está bien, al encender observarás lo siguiente:
+
+\begin{itemize}
+  \item \textbf{Displays:} muestran la hora \texttt{07.00.00} y los
+  segundos empiezan a avanzar. Los puntos entre horas, minutos y
+  segundos parpadean.
+  \item \textbf{\led{9}:} parpadea una vez por segundo. Es el ``latido''
+  de HabitPet e indica que el sistema está funcionando.
+  \item \textbf{\led{8}:} encendido, porque Loti está despierta.
+  \item \textbf{\led{5}--\led{4}:} indican ánimo \texttt{NORMAL}
+  (\led{5} encendido y \led{4} apagado).
+  \item \textbf{Pantalla:} aparece el mensaje ``HabitPet --- Hola, soy
+  Loti'' durante un segundo y medio. Después se muestra Loti como un
+  huevo, y en la esquina superior derecha aparece ``FPGA OK''.
+\end{itemize}
+
+\begin{nota}
+Cada vez que presionas \key{0}, HabitPet vuelve a empezar desde cero:
+la hora regresa a las 07:00:00, Loti vuelve a ser un huevo con ánimo
+normal y se borran la racha y los contadores. Úsalo solo cuando de
+verdad quieras reiniciar.
+\end{nota}
+
+%============================================================================
+\section{Configuración del horario}\label{sec:horario}
+%============================================================================
+HabitPet necesita saber a qué hora te despiertas y cuántas horas
+quieres dormir. Con esos dos datos calcula tu hora de dormir. Durante el
+periodo de sueño, los recordatorios de agua, pausa y pantalla se apagan.
+
+\subsection{Hora de despertar: \sw{3}--\sw{0}}
+Los interruptores \sw{3}--\sw{0} forman un número binario que indica la
+hora de despertar, de 0 a 15~h. Busca tu hora en la
+Tabla~\ref{tab:despertar} y coloca los interruptores como se indica
+(1 = arriba, 0 = abajo).
+
+\begin{table}[H]
+\centering
+\caption{Configuración de la hora de despertar.}
+\label{tab:despertar}
+\small
+\begin{tabular}{@{}c cccc@{\hspace{1.2cm}}c cccc@{}}
+\toprule
+\textbf{Hora} & \sw{3} & \sw{2} & \sw{1} & \sw{0} &
+\textbf{Hora} & \sw{3} & \sw{2} & \sw{1} & \sw{0} \\ \midrule
+0:00 & 0&0&0&0 & 8:00  & 1&0&0&0 \\
+1:00 & 0&0&0&1 & 9:00  & 1&0&0&1 \\
+2:00 & 0&0&1&0 & 10:00 & 1&0&1&0 \\
+3:00 & 0&0&1&1 & 11:00 & 1&0&1&1 \\
+4:00 & 0&1&0&0 & 12:00 & 1&1&0&0 \\
+5:00 & 0&1&0&1 & 13:00 & 1&1&0&1 \\
+6:00 & 0&1&1&0 & 14:00 & 1&1&1&0 \\
+\textbf{7:00} & \textbf{0}&\textbf{1}&\textbf{1}&\textbf{1} & 15:00 & 1&1&1&1 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Horas de sueño: \sw{6}--\sw{4}}
+Los interruptores \sw{6}--\sw{4} indican cuántas horas quieres dormir.
+El sistema suma 5 al número binario que formen, así que puedes elegir
+entre 5 y 12 horas (Tabla~\ref{tab:sueno}).
+
+\begin{table}[H]
+\centering
+\caption{Configuración de las horas de sueño.}
+\label{tab:sueno}
+\small
+\begin{tabular}{@{}ccc c@{\hspace{1.2cm}}ccc c@{}}
+\toprule
+\sw{6} & \sw{5} & \sw{4} & \textbf{Sueño} &
+\sw{6} & \sw{5} & \sw{4} & \textbf{Sueño} \\ \midrule
+0&0&0 & 5~h & 1&0&0 & 9~h \\
+0&0&1 & 6~h & 1&0&1 & 10~h \\
+0&1&0 & 7~h & 1&1&0 & 11~h \\
+\textbf{0}&\textbf{1}&\textbf{1} & \textbf{8~h} & 1&1&1 & 12~h \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hora de dormir}
+HabitPet calcula tu hora de dormir restando las horas de sueño a la hora
+de despertar:
+\[
+\text{hora de dormir} = \text{hora de despertar} - \text{horas de sueño}
+\quad (\text{en formato de 24 h}).
+\]
+La Tabla~\ref{tab:ejemplos} muestra algunos ejemplos.
+
+\begin{table}[H]
+\centering
+\caption{Ejemplos de horarios.}
+\label{tab:ejemplos}
+\small
+\begin{tabular}{@{}c c c l@{}}
+\toprule
+\textbf{Despertar} & \textbf{Sueño} & \textbf{Dormir} & \textbf{Interruptores arriba} \\ \midrule
+7:00 & 8~h & 23:00 & \sw{0}, \sw{1}, \sw{2}, \sw{4}, \sw{5} \\
+6:00 & 8~h & 22:00 & \sw{1}, \sw{2}, \sw{4}, \sw{5} \\
+8:00 & 7~h & 1:00  & \sw{3}, \sw{5} \\
+9:00 & 9~h & 0:00  & \sw{0}, \sw{3}, \sw{6} \\
+0:00 & 5~h & 19:00 & ninguno \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{importante}
+HabitPet lee los interruptores todo el tiempo: si mueves \sw{0}--\sw{6},
+el horario cambia de inmediato. Por ejemplo, si bajas todos los
+interruptores por accidente, el horario pasa a ser de 0:00 a 19:00. Una
+vez configurado tu horario, no muevas estos interruptores.
+\end{importante}
+
+\subsection{Tu día en HabitPet}
+Para HabitPet, el día empieza y termina a tu hora de despertar, no a la
+medianoche. Así, el hábito de dormir de la noche cuenta para el día que
+acaba de terminar. Al llegar tu hora de despertar, el sistema evalúa el
+día anterior y comienza uno nuevo (Sección~\ref{sec:evaluacion}).
+
+%============================================================================
+\section{Ajuste de la hora}\label{sec:ajuste}
+%============================================================================
+Después de reiniciar, el reloj siempre empieza a las 07:00:00. Para
+ponerlo en la hora real, sigue estos pasos:
+
+\begin{enumerate}
+  \item Coloca \sw{9} abajo para ver la hora en los displays.
+  \item Sube \sw{7}. El reloj se detiene y los segundos se ponen en 00.
+  \item Para \textbf{ajustar las horas}: deja \sw{8} abajo y presiona
+  \key{1}. Cada pulsación suma una hora; después de las 23 vuelve a 0.
+  \item Para \textbf{ajustar los minutos}: sube \sw{8} y presiona
+  \key{1}. Cada pulsación suma 10~minutos; después de 50 vuelve a 00
+  sin cambiar la hora.
+  \item Cuando la hora sea la correcta, baja \sw{8} y después baja
+  \sw{7}. El reloj vuelve a avanzar desde los segundos 00.
+\end{enumerate}
+
+\begin{consejo}
+Como los minutos avanzan de 10 en 10, ajusta el reloj a la decena
+siguiente y baja \sw{7} justo cuando tu reloj de referencia llegue a esa
+hora. Por ejemplo, si son las 14:27, ajusta a 14:30 y baja \sw{7}
+exactamente a las 14:30.
+\end{consejo}
+
+\textbf{Ejemplo: poner el reloj a las 9:40.} Partiendo de 07:00, sube
+\sw{7}; con \sw{8} abajo presiona \key{1} dos veces (09:00); sube \sw{8}
+y presiona \key{1} cuatro veces (09:40); baja \sw{8} y luego \sw{7}.
+
+\begin{importante}
+Mientras \sw{7} está arriba, el reloj está detenido y los pulsadores de
+hábitos \textbf{no funcionan}. Recuerda bajar \sw{7} al terminar el
+ajuste. Además, baja \sw{8} \emph{antes} que \sw{7}: en modo
+demostración, \sw{8} arriba con \sw{7} abajo activa el avance rápido.
+\end{importante}
+
+%============================================================================
+\section{Uso diario}\label{sec:uso}
+%============================================================================
+
+\subsection{Los cuatro hábitos}
+La Tabla~\ref{tab:habitos} resume cada hábito: cada cuánto aparece su
+recordatorio, cuánto tiempo tienes para confirmarlo y qué pulsador y LED
+le corresponden.
+
+\begin{table}[H]
+\centering
+\caption{Hábitos de HabitPet (modo real).}
+\label{tab:habitos}
+\small
+\begin{tabularx}{\textwidth}{@{}l X c c c@{}}
+\toprule
+\textbf{Hábito} & \textbf{Recordatorio} & \textbf{Plazo} & \textbf{Pulsador} & \textbf{LED} \\ \midrule
+Agua            & Cada 30~min mientras estás despierto & 10~min & 1 & \led{0} \\
+Pausa activa    & Cada 60~min mientras estás despierto & 15~min & 2 & \led{1} \\
+Descanso visual & Cada 20~min mientras estás despierto & 5~min  & 3 & \led{2} \\
+Dormir          & Una vez, a tu hora de dormir         & 30~min & 4 & \led{3} \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+Los recordatorios periódicos se cuentan desde tu hora de despertar. Por
+ejemplo, si te despiertas a las 7:00, el primer recordatorio de descanso
+visual llega a las 7:20, el de agua a las 7:30 y el de pausa activa a
+las 8:00.
+
+\subsection{Qué hacer en cada hábito}
+\begin{itemize}
+  \item \textbf{Agua:} bebe un vaso de agua.
+  \item \textbf{Pausa activa:} levántate, estírate o camina unos minutos.
+  \item \textbf{Descanso visual:} aparta la vista de la pantalla y mira
+  algo lejano durante al menos 20 segundos.
+  \item \textbf{Dormir:} prepárate para ir a la cama y apaga las
+  pantallas.
+\end{itemize}
+
+\subsection{Ciclo de un recordatorio}
+Cada recordatorio pasa por las siguientes fases:
+
+\begin{enumerate}
+  \item \textbf{Aparece.} El LED del hábito se enciende fijo. En la
+  pantalla, el recuadro del hábito se pone naranja, muestra
+  ``AHORA!'' con los minutos restantes, y Loti dice el nombre del hábito
+  en un globo de diálogo.
+  \item \textbf{Urgente.} En los últimos 2 minutos del plazo, el LED
+  parpadea y el recuadro de la pantalla parpadea en rojo.
+  \item \textbf{Termina}, de una de dos formas:
+  \begin{itemize}
+    \item \textbf{Cumplido:} presionas el pulsador antes de que se acabe
+    el plazo. El LED se apaga y se suma uno a los hábitos cumplidos
+    (``+'' en verde en la pantalla).
+    \item \textbf{Perdido:} se acaba el plazo sin que presiones el
+    pulsador. El LED se apaga y se suma uno a los hábitos no cumplidos
+    (``$-$'' en rojo en la pantalla).
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Reglas importantes}
+\begin{itemize}
+  \item \textbf{Presionar sin recordatorio no cuenta.} Si presionas un
+  pulsador cuando su LED está apagado, no pasa nada. Así no se puede
+  inflar el porcentaje.
+  \item \textbf{Una pulsación cuenta una sola vez.} Aunque mantengas el
+  botón presionado, solo se registra una confirmación.
+  \item \textbf{Si llega un nuevo recordatorio sin haber atendido el
+  anterior,} el anterior cuenta como perdido.
+  \item \textbf{Durante la noche} no hay recordatorios de agua, pausa ni
+  pantalla. Si uno estaba pendiente al llegar tu hora de dormir, se
+  cancela sin contar como perdido.
+  \item \textbf{Si confirmas justo en el instante en que vence,} cuenta
+  como cumplido.
+  \item \textbf{Puedes atender varios recordatorios a la vez.} Cada
+  hábito funciona de forma independiente.
+\end{itemize}
+
+%============================================================================
+\section{Cómo leer los indicadores}\label{sec:indicadores}
+%============================================================================
+
+\subsection{LEDs}
+La Tabla~\ref{tab:leds} describe el significado de los diez LEDs.
+
+\begin{table}[H]
+\centering
+\caption{Significado de los LEDs.}
+\label{tab:leds}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{LED} & \textbf{Significado} \\ \midrule
+\led{0} & Recordatorio de agua (fijo: pendiente; parpadeo: últimos 2~min) \\
+\led{1} & Recordatorio de pausa activa (igual que \led{0}) \\
+\led{2} & Recordatorio de descanso visual (igual que \led{0}) \\
+\led{3} & Recordatorio de dormir (igual que \led{0}) \\
+\led{5}, \led{4} & Ánimo de Loti (Tabla~\ref{tab:animo}) \\
+\led{7}, \led{6} & Etapa de crecimiento de Loti (Tabla~\ref{tab:etapa}) \\
+\led{8} & Encendido: Loti está despierta. Apagado: periodo de sueño \\
+\led{9} & Latido: parpadea una vez por segundo si el sistema funciona \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+El ánimo y la etapa se muestran con dos LEDs cada uno, en código
+binario (1 = encendido, 0 = apagado):
+
+\begin{table}[H]
+\centering
+\begin{minipage}{0.47\textwidth}
+\centering
+\caption{Ánimo en \led{5}--\led{4}.}
+\label{tab:animo}
+\small
+\begin{tabular}{@{}cc l@{}}
+\toprule
+\led{5} & \led{4} & \textbf{Ánimo} \\ \midrule
+0 & 0 & Triste (SAD) \\
+0 & 1 & Cansado (TIRED) \\
+1 & 0 & Normal (NORMAL) \\
+1 & 1 & Feliz (HAPPY) \\ \bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{0.47\textwidth}
+\centering
+\caption{Etapa en \led{7}--\led{6}.}
+\label{tab:etapa}
+\small
+\begin{tabular}{@{}cc l@{}}
+\toprule
+\led{7} & \led{6} & \textbf{Etapa} \\ \midrule
+0 & 0 & Huevo (EGG) \\
+0 & 1 & Bebé (BABY) \\
+1 & 0 & Joven (YOUNG) \\
+1 & 1 & Adulto (ADULT) \\ \bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\subsection{Displays}
+Los seis displays tienen dos vistas, que se eligen con \sw{9}.
+
+\textbf{Vista de hora (\sw{9} abajo).} Muestra la hora actual en formato
+de 24 horas: \texttt{HH.MM.SS}. Los puntos después de las horas y de los
+minutos parpadean una vez por segundo.
+
+\textbf{Vista de estadísticas (\sw{9} arriba).} Muestra tres datos con
+el formato \texttt{PPP E RR}:
+
+\begin{itemize}
+  \item \texttt{PPP} (\texttt{HEX5}--\texttt{HEX3}): porcentaje de
+  cumplimiento del último día evaluado, sin ceros a la izquierda.
+  \item \texttt{E} (\texttt{HEX2}): letra de la etapa de crecimiento:
+  \texttt{E} = huevo, \texttt{b} = bebé, \texttt{y} = joven,
+  \texttt{A} = adulto.
+  \item \texttt{RR} (\texttt{HEX1}--\texttt{HEX0}): racha de días
+  exitosos consecutivos (máximo 99 en pantalla).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Ejemplos de la vista de estadísticas.}
+\label{tab:ejemplos_disp}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+\textbf{Displays} & \textbf{Significado} \\ \midrule
+\texttt{\ \ 0E00} & Primer día: aún no hay evaluación, huevo, racha 0 \\
+\texttt{\ 82b04}  & Ayer: 82\,\%; bebé; 4 días exitosos seguidos \\
+\texttt{100A14}   & Ayer: 100\,\%; adulto; 14 días exitosos seguidos \\
+\texttt{\ 34y00}  & Ayer: 34\,\%; joven; la racha se rompió \\ \bottomrule
+\end{tabular}
+\end{table}
+
+%============================================================================
+\section{La pantalla de Loti}\label{sec:pantalla}
+%============================================================================
+
+\subsection{Zonas de la pantalla}
+La pantalla se divide en cuatro zonas (Figura~\ref{fig:loti}):
+
+\begin{enumerate}
+  \item \textbf{Barra superior:} la hora, si Loti está despierta o
+  durmiendo, tu horario de sueño y el estado del enlace con la FPGA:
+  ``FPGA OK'' en verde o ``SIN SENAL'' en rojo.
+  \item \textbf{Izquierda:} Loti sobre un fondo de día (cielo azul y
+  sol) o de noche (estrellas y luna). Si hay un recordatorio pendiente,
+  Loti lo anuncia en un globo de diálogo, por ejemplo ``Agua!''.
+  \item \textbf{Derecha:} un recuadro por hábito. Cada uno indica si
+  está en espera, pendiente (naranja) o urgente (rojo intermitente), los
+  minutos que quedan y los contadores del día: hábitos cumplidos (+) y
+  perdidos ($-$).
+  \item \textbf{Barra inferior:} el ánimo y la etapa de Loti, el
+  porcentaje y la racha del día anterior, y una barra con tu progreso de
+  hoy. La barra es verde con 75\,\% o más, amarilla en la zona
+  intermedia y roja con 25\,\% o menos.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.3\textwidth]{imagenes/HabitPet_todas.png}
+\caption{Pantalla de HabitPet en distintos estados, generada con datos
+de prueba.}
+\label{fig:loti}
+\end{figure}
+
+\subsection{Cómo se ve Loti}
+El aspecto de Loti refleja su etapa y su ánimo:
+
+\begin{table}[H]
+\centering
+\caption{Aspecto de Loti según su etapa.}
+\label{tab:aspecto_etapa}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Etapa} & \textbf{Aspecto} \\ \midrule
+Huevo  & Un huevo con manchas que se balancea. Se agrieta conforme crece la racha, señal de que pronto nacerá. \\
+Bebé   & Una criatura pequeña y redonda con un brote en la cabeza. \\
+Joven  & Más grande, con brazos y un brote más alto. \\
+Adulto & El tamaño máximo, con una flor en la cabeza. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Aspecto de Loti según su ánimo.}
+\label{tab:aspecto_animo}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Ánimo} & \textbf{Aspecto} \\ \midrule
+Feliz   & Color verde, ojos cerrados de alegría, sonrisa abierta; salta y aparecen destellos a su alrededor. \\
+Normal  & Color turquesa, ojos redondos que parpadean y una sonrisa. \\
+Cansado & Color lila, párpados caídos, ojeras, boca recta y la hoja de la cabeza caída. \\
+Triste  & Color gris azulado, cejas caídas, boca hacia abajo y una lágrima. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+Durante la noche, Loti duerme con los ojos cerrados y aparecen letras
+``Z'' sobre su cabeza.
+
+%============================================================================
+\section{Evaluación diaria, ánimo y crecimiento}\label{sec:evaluacion}
+%============================================================================
+
+\subsection{¿Cuándo se evalúa el día?}
+Cada día se evalúa automáticamente al llegar tu hora de despertar. En
+ese momento, HabitPet calcula el porcentaje de recordatorios que
+atendiste:
+\[
+\text{porcentaje} = \frac{\text{hábitos cumplidos}}
+{\text{hábitos cumplidos} + \text{hábitos perdidos}} \times 100.
+\]
+El resultado se redondea hacia abajo. Si no hubo ningún recordatorio, el
+porcentaje es 0.
+
+\subsection{Día exitoso y racha}
+Un día es \textbf{exitoso} si el porcentaje es de \textbf{75\,\% o más}.
+La \textbf{racha} cuenta los días exitosos seguidos:
+
+\begin{itemize}
+  \item Si el día fue exitoso, la racha aumenta en uno.
+  \item Si no lo fue, la racha vuelve a cero.
+\end{itemize}
+
+\subsection{Cambios de ánimo}
+El ánimo cambia como máximo un nivel por día, según el porcentaje:
+
+\begin{table}[H]
+\centering
+\caption{Reglas de cambio de ánimo.}
+\label{tab:reglas_animo}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+\textbf{Porcentaje del día} & \textbf{Efecto en el ánimo} \\ \midrule
+75\,\% o más   & Sube un nivel (Triste $\rightarrow$ Cansado $\rightarrow$ Normal $\rightarrow$ Feliz) \\
+De 26 a 74\,\% & Se mantiene igual \\
+25\,\% o menos & Baja un nivel (Feliz $\rightarrow$ Normal $\rightarrow$ Cansado $\rightarrow$ Triste) \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Si Loti ya está feliz, no puede subir más; si ya está triste, no puede
+bajar más.
+
+\subsection{Crecimiento}
+Loti crece cuando tu racha alcanza ciertos valores:
+
+\begin{table}[H]
+\centering
+\caption{Etapas de crecimiento.}
+\label{tab:crecimiento}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+\textbf{Racha alcanzada} & \textbf{Etapa} \\ \midrule
+Inicio      & Huevo \\
+3 días      & Bebé \\
+7 días      & Joven \\
+14 días     & Adulto \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{nota}
+El crecimiento \textbf{nunca retrocede}. Si tu racha se rompe, Loti
+conserva su etapa; solo necesitas volver a acumular días exitosos para
+llegar a la siguiente. El ánimo, en cambio, sí refleja cómo te va en los
+últimos días.
+\end{nota}
+
+\subsection{Ejemplo de una semana}
+La Tabla~\ref{tab:semana} muestra cómo evoluciona Loti en una semana de
+ejemplo, empezando como huevo con ánimo normal.
+
+\begin{table}[H]
+\centering
+\caption{Ejemplo de evolución de Loti durante una semana.}
+\label{tab:semana}
+\small
+\begin{tabular}{@{}c c c c c@{}}
+\toprule
+\textbf{Día} & \textbf{Porcentaje} & \textbf{Racha} & \textbf{Ánimo} & \textbf{Etapa} \\ \midrule
+1 & 100\,\% & 1 & Feliz  & Huevo \\
+2 & 0\,\%   & 0 & Normal & Huevo \\
+3 & 34\,\%  & 0 & Normal & Huevo \\
+4 & 100\,\% & 1 & Feliz  & Huevo \\
+5 & 100\,\% & 2 & Feliz  & Huevo \\
+6 & 100\,\% & 3 & Feliz  & \textbf{Bebé} \\
+7 & 0\,\%   & 0 & Normal & \textbf{Bebé} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+%============================================================================
+\section{Modos de operación}\label{sec:modos}
+%============================================================================
+HabitPet puede programarse en dos modos de uso. El modo se elige al
+compilar el diseño (Sección~\ref{sec:programar}); no se cambia con los
+interruptores.
+
+\subsection{Modo real}
+Es el modo de uso diario. El reloj avanza en tiempo real y los hábitos
+funcionan con los tiempos de la Tabla~\ref{tab:habitos}, en minutos.
+
+\subsection{Modo demostración}
+Está pensado para mostrar HabitPet en pocos minutos. El reloj sigue
+avanzando en tiempo real, pero los periodos y plazos de los hábitos se
+miden en \textbf{segundos} en lugar de minutos:
+
+\begin{table}[H]
+\centering
+\caption{Tiempos de los hábitos en modo demostración.}
+\label{tab:demo}
+\small
+\begin{tabular}{@{}l c c@{}}
+\toprule
+\textbf{Hábito} & \textbf{Recordatorio} & \textbf{Plazo} \\ \midrule
+Descanso visual & Cada 20~s & 5~s \\
+Agua            & Cada 30~s & 10~s \\
+Pausa activa    & Cada 60~s & 15~s \\
+Dormir          & A la hora de dormir & 30~s \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Avance rápido.} Para no esperar horas hasta la noche, el modo
+demostración tiene un avance rápido:
+
+\begin{enumerate}
+  \item Asegúrate de que \sw{7} esté abajo.
+  \item Sube \sw{8}. El reloj avanza un minuto cada 0.1~segundos, así
+  que pasar de las 7:00 a las 23:00 toma alrededor de un minuto y medio.
+  \item Cuando llegues a la hora que quieras, baja \sw{8}. El reloj
+  vuelve a la velocidad normal.
+\end{enumerate}
+
+\begin{nota}
+Durante el avance rápido, los hábitos se congelan: no aparecen nuevos
+recordatorios ni vencen los pendientes. Por eso, en una demostración el
+número de recordatorios del día depende de cuánto tiempo dejes el reloj
+en velocidad normal.
+\end{nota}
+
+%============================================================================
+\section{Guía rápida para una demostración}\label{sec:demo}
+%============================================================================
+Esta secuencia permite mostrar todas las funciones de HabitPet en unos
+cinco minutos, con la tarjeta programada en modo demostración.
+
+\begin{enumerate}
+  \item \textbf{Preparación.} Sube \sw{0}, \sw{1}, \sw{2}, \sw{4} y
+  \sw{5} (despertar 7:00, dormir 23:00). Deja los demás abajo y
+  presiona \key{0}. Verifica la hora 07:00:00, el latido en \led{9} y
+  ``FPGA OK'' en la pantalla.
+  \item \textbf{Primer recordatorio.} A las 07:00:20 se enciende
+  \led{2} (descanso visual). Presiona el pulsador 3: el LED se apaga y
+  el contador de pantalla muestra +1.
+  \item \textbf{Segundo recordatorio.} A las 07:00:30 se enciende
+  \led{0} (agua). Presiona el pulsador 1.
+  \item \textbf{Recordatorio perdido.} Deja pasar el siguiente
+  recordatorio de descanso visual sin presionar. \led{2} parpadea y se
+  apaga solo; el contador muestra $-$1.
+  \item \textbf{Recordatorios simultáneos.} A las 07:01:00 se encienden
+  \led{0}, \led{1} y \led{2}. Atiéndelos uno por uno.
+  \item \textbf{Llegar a la noche.} Sube \sw{8} (avance rápido) hasta
+  las 23:00 y bájalo. \led{8} se apaga, Loti se duerme y se enciende
+  \led{3}. Presiona el pulsador 4.
+  \item \textbf{Cerrar el día.} Vuelve a usar el avance rápido hasta
+  pasar las 7:00. El día se evalúa: si atendiste al menos el 75\,\% de
+  los recordatorios, Loti se pone feliz y la racha sube a 1. Sube
+  \sw{9} para ver el porcentaje, la etapa y la racha en los displays.
+  \item \textbf{Crecimiento (opcional).} Repite los pasos 6 y 7 dos veces
+  más, atendiendo los recordatorios. Al tercer día exitoso, Loti pasa a
+  bebé: \led{6} se enciende y el display muestra la letra \texttt{b}.
+\end{enumerate}
+
+%============================================================================
+\section{Solución de problemas}\label{sec:problemas}
+%============================================================================
+A continuación, la Tabla~\ref{tab:problemas} muestra los problemas más
+frecuentes, su causa probable y cómo resolverlos.
+
+\begin{table}[H]
+\centering
+\caption{Problemas frecuentes y cómo resolverlos.}
+\label{tab:problemas}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.2cm} X@{}}
+\toprule
+\textbf{Problema} & \textbf{Causa probable} & \textbf{Solución} \\ \midrule
+Displays y LEDs apagados & La tarjeta no tiene alimentación o no está programada & Revisa el cable USB. Si sigue apagada, programa la FPGA (Sección~\ref{sec:programar}). \\
+\led{9} no parpadea & El sistema está en reinicio o no está programado & Suelta \key{0} y verifica que no esté atorado. Vuelve a programar la FPGA. \\
+El reloj no avanza & \sw{7} está arriba (modo de ajuste) & Baja \sw{7}. \\
+El reloj avanza muy rápido & Avance rápido activado (\sw{8} arriba con \sw{7} abajo) & Baja \sw{8}. \\
+Los pulsadores no hacen nada & No hay recordatorio pendiente, o \sw{7} está arriba & Presiona solo cuando el LED del hábito esté encendido. Baja \sw{7}. \\
+Un pulsador no responde nunca & Cable suelto o conectado a otro pin & Revisa la Tabla~\ref{tab:pulsadores}. Confirma que la otra pata esté en GND. \\
+No aparecen recordatorios & Es periodo de sueño (\led{8} apagado) o el avance rápido está activo & Revisa tu horario (Sección~\ref{sec:horario}) y baja \sw{8}. \\
+La hora de dormir no es la esperada & Interruptores \sw{0}--\sw{6} mal colocados & Revisa las Tablas~\ref{tab:despertar} y~\ref{tab:sueno}. \\
+La pantalla dice ``SIN SENAL'' & Falta el cable de datos o la tierra común & Revisa la conexión IO1 $\rightarrow$ GPIO35 y GND $-$ GND. \\
+La pantalla está en blanco & Error en el cableado del shield o falta alimentación & Revisa la Tabla~\ref{tab:shield}, en especial 5V $\rightarrow$ VIN y GND. \\
+Loti cambia sola de etapa y ánimo & El ESP32 tiene activado el modo de prueba & Programa el ESP32 con \texttt{MODO\_PRUEBA} en 0. \\
+Se perdió el progreso & Se presionó \key{0} o se apagó la tarjeta & HabitPet no guarda el estado al apagarse. Evita desconectar la tarjeta. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Diagnóstico con el monitor serie}
+Si la pantalla no recibe datos, conecta el ESP32 a una computadora,
+abre el monitor serie del Arduino IDE a 115\,200~baud y observa los
+mensajes que aparecen cada 5 segundos:
+
+\begin{itemize}
+  \item Si el contador \texttt{Tramas OK} no aumenta, el ESP32 no está
+  recibiendo datos. Revisa el cable a GPIO35, la tierra común y que la
+  FPGA esté programada.
+  \item Si aumentan las tramas \texttt{con error}, los datos llegan
+  dañados. Verifica que la FPGA esté programada en modo real o
+  demostración, nunca en modo simulación.
+\end{itemize}
+
+%============================================================================
+\section{Preguntas frecuentes}
+%============================================================================
+
+\textbf{¿Qué pasa si me olvido de confirmar un hábito?}\\
+El recordatorio vence y cuenta como no cumplido. Un recordatorio perdido
+de vez en cuando no es grave: el día sigue siendo exitoso mientras
+atiendas al menos el 75\,\% de los recordatorios.
+
+\textbf{¿Puedo confirmar un hábito antes de que aparezca el recordatorio?}\\
+No. Las pulsaciones sin un recordatorio pendiente no se registran.
+
+\textbf{¿Loti puede morir o volver a ser un huevo?}\\
+No. En el peor caso, Loti estará triste, pero conserva su etapa. Solo
+vuelve a ser un huevo si reinicias el sistema con \key{0} o si se apaga
+la tarjeta.
+
+\textbf{¿Por qué el día termina a mi hora de despertar y no a la medianoche?}\\
+Para que el hábito de dormir de la noche cuente para el día que acaba
+de terminar, que es al que pertenece.
+
+\textbf{¿Qué pasa si desconecto la pantalla?}\\
+Nada grave. La FPGA sigue funcionando y puedes seguir todo con los LEDs
+y los displays. Al reconectar el ESP32, la pantalla se actualiza en
+menos de un segundo.
+
+\textbf{¿Se guarda mi progreso al apagar el dispositivo?}\\
+No. La hora, la racha, el ánimo y la etapa se pierden al apagar la
+tarjeta. Esta es una limitación de la versión actual.
+
+\textbf{¿Puedo cambiar los tiempos de los hábitos?}\\
+Sí, pero no desde los controles: los periodos y plazos son parámetros
+del diseño en Verilog y se cambian al volver a compilarlo.
+
+%============================================================================
+\section{Preparación del dispositivo}\label{sec:programar}
+%============================================================================
+Esta sección es para quien prepara el dispositivo por primera vez. Los
+archivos necesarios están en el repositorio del proyecto: \repo.
+
+\subsection{Programar la FPGA}
+\begin{enumerate}
+  \item Instala Intel Quartus Prime Lite con soporte para la familia
+  MAX~10.
+  \item Abre el proyecto \texttt{quartus/HabitPet.qpf}.
+  \item En \texttt{rtl/HabitPet.v}, elige el modo en la línea
+  \texttt{parameter integer MODO}: 0 para el modo real o 1 para el modo
+  demostración.
+  \item Ejecuta \textit{Processing $\rightarrow$ Start Compilation}.
+  \item Conecta la DE10-Lite por USB y abre \textit{Tools $\rightarrow$
+  Programmer}. Selecciona \textit{USB-Blaster}, agrega el archivo
+  \texttt{.sof} de la carpeta \texttt{output\_files} y presiona
+  \textit{Start}.
+\end{enumerate}
+
+\begin{importante}
+El modo 2 (simulación) es solo para pruebas en computadora. Si se
+programa en la tarjeta, el reloj y la comunicación no funcionan
+correctamente.
+\end{importante}
+
+\begin{nota}
+La programación con el archivo \texttt{.sof} se pierde al apagar la
+tarjeta. Si la DE10-Lite se desconecta, vuelve a programarla antes de
+usar HabitPet.
+\end{nota}
+
+\subsection{Programar el ESP32}
+\begin{enumerate}
+  \item Instala el Arduino IDE 2.
+  \item En \textit{Archivo $\rightarrow$ Preferencias}, agrega la URL de
+  placas \url{https://espressif.github.io/arduino-esp32/package_esp32_index.json}.
+  \item En el gestor de placas, instala \textbf{esp32 by Espressif
+  Systems}. Si la librería de la pantalla da errores, usa la versión
+  2.0.17.
+  \item En el gestor de librerías, instala \textbf{MCUFRIEND\_kbv} y
+  \textbf{Adafruit GFX Library}.
+  \item Si al compilar aparece el error \texttt{'GPIO' was not
+  declared}, agrega estas líneas al inicio del archivo
+  \texttt{MCUFRIEND\_kbv/utility/mcufriend\_shield.h}:
+\begin{verbatim}
+#if defined(ESP32)
+#include "soc/gpio_struct.h"
+#endif
+\end{verbatim}
+  \item Abre \texttt{esp32/HabitPet\_ESP32/HabitPet\_ESP32.ino},
+  verifica que \texttt{MODO\_PRUEBA} valga 0, elige la placa
+  \textbf{ESP32 Dev Module} y sube el programa.
+\end{enumerate}
+
+\begin{consejo}
+Si la carga se queda en ``Connecting...'', mantén presionado el botón
+BOOT del ESP32. Si aun así falla, desconecta el cable de GPIO12 durante
+la carga y vuelve a conectarlo al terminar.
+\end{consejo}
+
+\begin{consejo}
+Para probar la pantalla sin la FPGA, cambia \texttt{MODO\_PRUEBA} a 1 y
+sube el programa: Loti recorrerá todas sus etapas y estados con datos
+simulados. Después regresa el valor a 0.
+\end{consejo}
+
+%============================================================================
+\section{Especificaciones técnicas}
+%============================================================================
+
+\begin{table}[H]
+\centering
+\caption{Especificaciones técnicas de HabitPet.}
+\label{tab:especificaciones}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Característica} & \textbf{Valor} \\ \midrule
+FPGA & Intel MAX~10 10M50DAF484C7G (tarjeta Terasic DE10-Lite) \\
+Reloj del sistema & 50~MHz \\
+Recursos utilizados & 1\,343 elementos lógicos (3\,\%), 807 registros, 76 pines \\
+Microcontrolador de pantalla & ESP32-WROOM-32 \\
+Pantalla & TFT de 2.4\,in, 320 $\times$ 240 píxeles, bus paralelo de 8 bits \\
+Comunicación FPGA--ESP32 & UART 8N1 a 115\,200~baud, 10 tramas por segundo \\
+Alimentación & 5~V por USB (DE10-Lite y ESP32) \\
+Hábitos & 4: agua, pausa activa, descanso visual y dormir \\
+Hora de despertar & 0 a 15~h, configurable con interruptores \\
+Duración del sueño & 5 a 12~h, configurable con interruptores \\
+Antirrebote de pulsadores & 20~ms \\
+Umbral de día exitoso & 75\,\% de cumplimiento \\
+Estados de ánimo & 4: triste, cansado, normal y feliz \\
+Etapas de crecimiento & 4: huevo, bebé, joven y adulto (3, 7 y 14 días) \\
+Memoria del estado & No se conserva al apagar \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\appendix
+%============================================================================
+\section{Hoja de referencia rápida}\label{sec:referencia}
+%============================================================================
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{Controles}} \\ \midrule
+\key{0} & Reiniciar todo (07:00:00, huevo, racha 0) \\
+\sw{3}--\sw{0} & Hora de despertar (binario, 0--15~h) \\
+\sw{6}--\sw{4} & Horas de sueño (5 + binario, 5--12~h) \\
+\sw{7} + \key{1} & Ajustar la hora (\sw{8} abajo: +1~h; \sw{8} arriba: +10~min) \\
+\sw{8} (con \sw{7} abajo) & Avance rápido, solo en modo demostración \\
+\sw{9} & Displays: abajo = hora; arriba = \% de ayer, etapa y racha \\ \midrule
+\multicolumn{2}{@{}l}{\textbf{Pulsadores}} \\ \midrule
+1 / 2 / 3 / 4 & Agua / pausa activa / descanso visual / dormir \\ \midrule
+\multicolumn{2}{@{}l}{\textbf{LEDs}} \\ \midrule
+\led{0}--\led{3} & Recordatorio pendiente (fijo) o urgente (parpadeo) \\
+\led{5}--\led{4} & Ánimo: 00 triste, 01 cansado, 10 normal, 11 feliz \\
+\led{7}--\led{6} & Etapa: 00 huevo, 01 bebé, 10 joven, 11 adulto \\
+\led{8} & Despierta (encendido) o durmiendo (apagado) \\
+\led{9} & Latido: parpadea si el sistema funciona \\ \midrule
+\multicolumn{2}{@{}l}{\textbf{Reglas}} \\ \midrule
+Día exitoso & 75\,\% o más de recordatorios cumplidos \\
+Ánimo & Sube con 75\,\% o más; baja con 25\,\% o menos \\
+Crecimiento & Bebé a los 3 días, joven a los 7, adulto a los 14; nunca retrocede \\
+Evaluación & Cada día, a tu hora de despertar \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

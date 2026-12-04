@@ -1,0 +1,53 @@
+<config>
+    <version>
+        3.1
+    </version>
+    <comment>
+    </comment>
+    <databases>
+        <database id="">*virtual*</database>
+        <database id="10a51d93757e4424126bf33638460900">sim_mood_fsm.asdb</database>
+    </databases>
+    <gridshown/>
+    <signallists>
+        <signallist id="0">
+        <signal>/tb_mood_fsm/clk</signal>
+        <signal>/tb_mood_fsm/rst</signal>
+        <signal>/tb_mood_fsm/ev</signal>
+        <signal>/tb_mood_fsm/pct</signal>
+        <signal>/tb_mood_fsm/animo</signal>
+        <signal>/tb_mood_fsm/cambio</signal>
+        <signal>/tb_mood_fsm/errores</signal>
+        <signal>/tb_mood_fsm/n_cambios</signal>
+        <signal>/tb_mood_fsm/evalua.p</signal>
+        <signal>/tb_mood_fsm/evalua.esp</signal>
+        </signallist>
+    </signallists>
+    <timebases>
+        <timebase id="0">
+            <time start_time="0" end_time="1087254" />
+        </timebase>
+    </timebases>
+    <prefbases>
+        <prefbase id="0" >
+        </prefbase>
+    </prefbases>
+    <bookmarkbases>
+        <bookmarks id="0">
+        </bookmarks>
+    </bookmarkbases>
+    <cursorbases>
+        <cursors id="0">
+            <cursor value="1060000" label="Cursor 1" locked="0" />
+        </cursors>
+    </cursorbases>
+    <measurementbases>
+    </measurementbases>
+    <commentbases>
+        <comments id="0">
+        </comments>
+    </commentbases>
+    <views>
+        <view signallist="0" propertybase="0" prefbase="0" type="1" bookmarks="0" cursors="0" measurements="-1" comments="-1" />
+    </views>
+</config>

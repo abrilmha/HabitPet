@@ -1,0 +1,66 @@
+<config>
+    <version>
+        3.1
+    </version>
+    <comment>
+    </comment>
+    <databases>
+        <database id="">*virtual*</database>
+        <database id="10a51d93757ea422126b7fde31460500">sim_habit_sched.asdb</database>
+    </databases>
+    <gridshown/>
+    <signallists>
+        <signallist id="0">
+        <signal>/tb_habit_sched/clk</signal>
+        <signal>/tb_habit_sched/rst</signal>
+        <signal>/tb_habit_sched/tmin</signal>
+        <signal>/tb_habit_sched/habA</signal>
+        <signal>/tb_habit_sched/bA</signal>
+        <signal>/tb_habit_sched/dispB</signal>
+        <signal>/tb_habit_sched/bB</signal>
+        <signal>/tb_habit_sched/pendA</signal>
+        <signal>/tb_habit_sched/hechoA</signal>
+        <signal>/tb_habit_sched/falloA</signal>
+        <signal>/tb_habit_sched/pendB</signal>
+        <signal>/tb_habit_sched/hechoB</signal>
+        <signal>/tb_habit_sched/falloB</signal>
+        <signal>/tb_habit_sched/restA</signal>
+        <signal>/tb_habit_sched/restB</signal>
+        <signal>/tb_habit_sched/errores</signal>
+        <signal>/tb_habit_sched/nhA</signal>
+        <signal>/tb_habit_sched/nfA</signal>
+        <signal>/tb_habit_sched/nhB</signal>
+        <signal>/tb_habit_sched/nfB</signal>
+        <signal>/tb_habit_sched/i</signal>
+        <signal>/tb_habit_sched/chk.cond</signal>
+        <signal>/tb_habit_sched/chk.txt</signal>
+        </signallist>
+    </signallists>
+    <timebases>
+        <timebase id="0">
+            <time start_time="0" end_time="3733562" />
+        </timebase>
+    </timebases>
+    <prefbases>
+        <prefbase id="0" >
+        </prefbase>
+    </prefbases>
+    <bookmarkbases>
+        <bookmarks id="0">
+        </bookmarks>
+    </bookmarkbases>
+    <cursorbases>
+        <cursors id="0">
+            <cursor value="3640000" label="Cursor 1" locked="0" />
+        </cursors>
+    </cursorbases>
+    <measurementbases>
+    </measurementbases>
+    <commentbases>
+        <comments id="0">
+        </comments>
+    </commentbases>
+    <views>
+        <view signallist="0" propertybase="0" prefbase="0" type="1" bookmarks="0" cursors="0" measurements="-1" comments="-1" />
+    </views>
+</config>
