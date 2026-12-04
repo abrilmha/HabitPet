@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F1B2D"/>
+      <stop offset="1" stop-color="#16324A"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9FD3F2"/>
+      <stop offset="1" stop-color="#CDEBFA"/>
+    </linearGradient>
+    <clipPath id="screen"><rect x="790" y="46" width="330" height="288" rx="18"/></clipPath>
+  </defs>
+
+  <!-- Fondo -->
+  <rect width="1200" height="380" rx="22" fill="url(#bg)"/>
+  <g opacity="0.08" stroke="#7FE0D0" stroke-width="1">
+    <path d="M0 300 H180 V250 H320 V300 H520"/>
+    <path d="M0 330 H120 V280 H260"/>
+    <path d="M560 60 H700 V110 H760"/>
+    <circle cx="180" cy="250" r="4" fill="#7FE0D0"/>
+    <circle cx="320" cy="250" r="4" fill="#7FE0D0"/>
+    <circle cx="700" cy="60" r="4" fill="#7FE0D0"/>
+  </g>
+
+  <!-- Texto -->
+  <text x="70" y="128" font-family="Helvetica, Arial, sans-serif" font-size="78" font-weight="700" fill="#FFFFFF">HabitPet</text>
+  <rect x="72" y="150" width="96" height="5" rx="2.5" fill="#5BD1B8"/>
+  <text x="70" y="200" font-family="Helvetica, Arial, sans-serif" font-size="25" fill="#D6E4F0">Mascota virtual para la formación de</text>
+  <text x="70" y="234" font-family="Helvetica, Arial, sans-serif" font-size="25" fill="#D6E4F0">hábitos saludables implementada en una</text>
+  <text x="70" y="268" font-family="Helvetica, Arial, sans-serif" font-size="25" fill="#D6E4F0">FPGA Intel MAX 10</text>
+  <text x="70" y="326" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#8FA9C2" letter-spacing="1.5">VERILOG  ·  DE10-LITE  ·  UART  ·  ESP32</text>
+
+  <!-- Pantalla con Loti -->
+  <rect x="782" y="38" width="346" height="304" rx="24" fill="#22364F"/>
+  <g clip-path="url(#screen)">
+    <rect x="790" y="46" width="330" height="288" fill="url(#sky)"/>
+    <circle cx="1070" cy="96" r="22" fill="#FBD85A"/>
+    <rect x="790" y="276" width="330" height="58" fill="#5DB36A"/>
+    <ellipse cx="955" cy="280" rx="70" ry="10" fill="#3F8F4C"/>
+    <!-- pies -->
+    <ellipse cx="920" cy="274" rx="22" ry="11" fill="#3E9C93"/>
+    <ellipse cx="990" cy="274" rx="22" ry="11" fill="#3E9C93"/>
+    <!-- brazos -->
+    <ellipse cx="884" cy="214" rx="13" ry="22" fill="#3E9C93"/>
+    <ellipse cx="1026" cy="214" rx="13" ry="22" fill="#3E9C93"/>
+    <!-- cuerpo -->
+    <circle cx="955" cy="200" r="76" fill="#6FCBC4"/>
+    <ellipse cx="955" cy="236" rx="46" ry="30" fill="#C4EFEA"/>
+    <circle cx="920" cy="160" r="12" fill="#FFFFFF"/>
+    <!-- tallo y flor -->
+    <rect x="952" y="98" width="6" height="30" rx="3" fill="#3DA34E"/>
+    <ellipse cx="938" cy="104" rx="15" ry="7" fill="#3DA34E"/>
+    <ellipse cx="972" cy="104" rx="15" ry="7" fill="#3DA34E"/>
+    <g fill="#F49AB0">
+      <circle cx="955" cy="80" r="7"/><circle cx="964" cy="87" r="7"/>
+      <circle cx="961" cy="97" r="7"/><circle cx="949" cy="97" r="7"/>
+      <circle cx="946" cy="87" r="7"/>
+    </g>
+    <circle cx="955" cy="89" r="5" fill="#FBD85A"/>
+    <!-- cara -->
+    <circle cx="927" cy="190" r="9" fill="#1E1E2A"/>
+    <circle cx="983" cy="190" r="9" fill="#1E1E2A"/>
+    <circle cx="929" cy="187" r="3" fill="#FFFFFF"/>
+    <circle cx="985" cy="187" r="3" fill="#FFFFFF"/>
+    <circle cx="905" cy="212" r="9" fill="#F7A8B8"/>
+    <circle cx="1005" cy="212" r="9" fill="#F7A8B8"/>
+    <path d="M942 212 Q955 226 968 212" stroke="#1E1E2A" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- globo -->
+    <rect x="806" y="62" width="104" height="38" rx="10" fill="#FFFFFF"/>
+    <path d="M838 99 L852 99 L846 112 Z" fill="#FFFFFF"/>
+    <text x="820" y="89" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#1E1E2A">Agua!</text>
+  </g>
+</svg>
